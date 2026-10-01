@@ -1,0 +1,111 @@
+{
+    "common": {
+        "authRequired": "ログインが必要です",
+        "userNotFound": "ユーザーが見つかりません",
+        "idRequired": "IDが必要です",
+        "internalServerError": "内部サーバーエラーが発生しました",
+        "tooManyRequests": "リクエストが多すぎます。しばらくしてから再度お試しください。",
+        "localeRequired": "localeパラメーターがありません",
+        "unsupportedLocale": "サポートされていないlocaleです: {locale}",
+        "invalidLocale": "無効なlocaleです。対応言語: {locales}",
+        "defaultLocaleNoTranslation": "\"{locale}\" はデフォルト言語のため、個別の翻訳として保存されません"
+    },
+    "product": {
+        "notFound": "商品が見つかりません",
+        "notFoundById": "ID {productId} の商品が見つかりません",
+        "variantNotFound": "商品バリアントが見つかりません",
+        "variantUpdateIncomplete": "バリアントを更新する場合は、optionsとvariantsの両方が必要です",
+        "variantsRequiredOnCreate": "バリアントのある商品にはoptionsとvariantsを含める必要があります",
+        "cannotDisableVariantsWithData": "variantデータを送信しながらhasVariants=falseに設定することはできません",
+        "variantSkuUnknownOption": "バリアントSKU \"{sku}\" に存在しないoption valueが含まれています: \"{optionValue}\"",
+        "variantSkuDuplicateOption": "Option value \"{optionValue}\" が複数のoptionで重複しています。商品内で一意である必要があります",
+        "requiresVariantSelection": "この商品にはバリアントがあります。バリアントを選択してください",
+        "insufficientStock": "在庫が不足しています",
+        "outOfStock": "商品 {label} の在庫がないか、数量が不足しています",
+        "optionNotFound": "商品オプションが見つかりません",
+        "optionValueNotFound": "商品オプション値が見つかりません",
+        "attributeNotFound": "商品属性が見つかりません",
+        "imageNotFound": "商品画像が見つかりません",
+        "imageNotFoundById": "商品画像 #{id} は存在しません"
+    },
+    "category": {
+        "notFound": "カテゴリが見つかりません",
+        "translationNotFound": "カテゴリ #{categoryId} の \"{locale}\" 翻訳がありません"
+    },
+    "catalog": {
+        "productTranslationNotFound": "商品 #{productId} の \"{locale}\" 翻訳がありません",
+        "optionTranslationNotFound": "オプション #{optionId} の \"{locale}\" 翻訳がありません",
+        "optionValueTranslationNotFound": "オプション値 #{optionValueId} の \"{locale}\" 翻訳がありません",
+        "attributeTranslationNotFound": "属性 #{attributeId} の \"{locale}\" 翻訳がありません"
+    },
+    "order": {
+        "notFound": "注文が見つかりません",
+        "itemNotFound": "注文項目が見つかりません",
+        "noItems": "注文に商品がありません",
+        "alreadyPaid": "この注文はすでに支払い済みです",
+        "onlyPendingDeletable": "保留中の注文のみ削除できます",
+        "guestCannotClaim": "ゲストアカウントは注文を引き継ぐことができません",
+        "couponOnlyPending": "クーポンは支払い待ちの注文にのみ適用できます",
+        "emptyCartCoupon": "カートが空のため、クーポンを適用できません",
+        "cannotAddNonPending": "保留中以外の注文に商品を追加できません",
+        "cannotUpdateNonPending": "保留中以外の注文の項目を更新できません",
+        "cannotRemoveNonPending": "保留中以外の注文から項目を削除できません",
+        "quantityMustBePositive": "数量は0より大きい必要があります",
+        "guestSessionMissing": "カートの所有確認に必要なゲストセッションCookieがありません",
+        "guestSessionInvalid": "ゲストセッションが無効または期限切れです（最大12時間）",
+        "guestOrderMismatch": "この注文は現在のゲストカートに属していないか、すでに連携済みです"
+    },
+    "payment": {
+        "notFound": "支払い情報が見つかりません",
+        "notFoundWebhook": "このWebhookに対応する支払いが見つかりません",
+        "notLinkedToOrder": "支払いが注文に紐付いていません",
+        "alreadyCompleted": "この支払いはすでに完了しています",
+        "validPaymentExists": "この注文にはすでに有効な支払いが存在します",
+        "payosNotConfigured": "PayOSが設定されていません",
+        "invalidAmount": "無効な金額です",
+        "amountMismatch": "支払い金額が注文合計と一致しません",
+        "payosInternal": "PayOSが設定されていません",
+        "forbiddenCreate": "この注文の支払いを作成する権限がありません",
+        "forbiddenAccess": "この支払いにアクセスする権限がありません",
+        "refundOnlyCompleted": "返金は完了した支払いにのみ適用できます",
+        "returnUrlNotConfigured": "PAYOS_RETURN_URLが設定されていません",
+        "cancelUrlNotConfigured": "PAYOS_CANCEL_URLが設定されていません"
+    },
+    "coupon": {
+        "notFound": "クーポンが見つかりません",
+        "notExists": "クーポンコードが存在しません",
+        "codeExists": "このクーポンコードはすでに使用されています",
+        "usageLimitReached": "クーポンの使用上限に達しました",
+        "notAvailable": "このクーポンは使用できません",
+        "validUntilBeforeFrom": "validUntilはvalidFromより後である必要があります",
+        "expiredOrNotActive": "クーポンの有効期限が切れているか、まだ有効ではありません",
+        "minOrderNotMet": "最低注文金額 {amount} 円を満たしていません",
+        "userLimitReached": "このクーポンの使用回数の上限に達しました",
+        "invalidType": "無効なクーポンタイプです",
+        "percentMax100": "割引率は100を超えることはできません"
+    },
+    "account": {
+        "notFound": "アカウントが見つかりません"
+    },
+    "profile": {
+        "userNotFound": "ユーザーが見つかりません",
+        "addressNotFound": "住所が見つかりません"
+    },
+    "auth": {
+        "tokenExpired": "トークンの有効期限が切れています",
+        "invalidTokenPayload": "トークンのペイロードが無効です",
+        "emailMismatch": "メールアドレスがトークンと一致しません",
+        "tokenInvalid": "無効なトークンです",
+        "emailSendFailed": "メールの送信に失敗しました",
+        "secretNotConfigured": "BETTER_AUTH_SECRETが設定されていません",
+        "verificationFailed": "認証に失敗しました: {reason}",
+        "storefrontOnlyFlow": "この認証フローはストアフロント（better-auth）でのみサポートされています"
+    },
+    "dashboard": {
+        "invalidToDate": "終了日が無効です",
+        "invalidFromDate": "開始日が無効です"
+    },
+    "validation": {
+        "failed": "バリデーションに失敗しました"
+    }
+}

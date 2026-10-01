@@ -1,0 +1,163 @@
+name: Deploy ecommerce-backend
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set build timestamp
+        id: timestamp
+        run: echo "timestamp=$(date +%Y%m%d-%H%M%S)" >> $GITHUB_OUTPUT
+
+      - name: Create .env file
+        run: |
+          : > .env
+          echo "NODE_ENV=production" >> .env
+          echo "PORT=8080" >> .env
+          echo "THROTTLE_TTL_MS=${{ secrets.THROTTLE_TTL_MS }}" >> .env
+          echo "THROTTLE_LIMIT=${{ secrets.THROTTLE_LIMIT }}" >> .env
+          echo "DB_HOST=${{ secrets.DB_HOST }}" >> .env
+          echo "DB_PORT=${{ secrets.DB_PORT }}" >> .env
+          echo "DB_USERNAME=${{ secrets.DB_USERNAME }}" >> .env
+          echo "DB_PASSWORD=${{ secrets.DB_PASSWORD }}" >> .env
+          echo "DB_NAME=${{ secrets.DB_NAME }}" >> .env
+          echo "SMTP_USER=${{ secrets.SMTP_USER }}" >> .env
+          echo "SMTP_PASS=${{ secrets.SMTP_PASS }}" >> .env
+          echo "SMTP_FROM=${{ secrets.SMTP_FROM }}" >> .env
+          echo "BETTER_AUTH_SECRET=${{ secrets.BETTER_AUTH_SECRET }}" >> .env
+          echo "BETTER_AUTH_URL=${{ secrets.BETTER_AUTH_URL }}" >> .env
+          echo "BETTER_AUTH_SAMESITE_NONE=${{ secrets.BETTER_AUTH_SAMESITE_NONE }}" >> .env
+          echo "BETTER_AUTH_TRUSTED_ORIGINS=${{ secrets.BETTER_AUTH_TRUSTED_ORIGINS }}" >> .env
+          echo "CLIENT_URL=${{ secrets.CLIENT_URL }}" >> .env
+          echo "NEXT_PUBLIC_APP_URL=${{ secrets.NEXT_PUBLIC_APP_URL }}" >> .env
+          echo "ELASTICSEARCH_NODE=${{ secrets.ELASTICSEARCH_NODE }}" >> .env
+          echo "ELASTICSEARCH_USERNAME=${{ secrets.ELASTICSEARCH_USERNAME }}" >> .env
+          echo "ELASTICSEARCH_PASSWORD=${{ secrets.ELASTICSEARCH_PASSWORD }}" >> .env
+          REDIS_URL="${{ secrets.REDIS_URL }}"
+          REDIS_HOST="${{ secrets.REDIS_HOST }}"
+          REDIS_PORT="${{ secrets.REDIS_PORT }}"
+          REDIS_PASSWORD="${{ secrets.REDIS_PASSWORD }}"
+          if [ -z "$REDIS_URL" ]; then
+            if [ -z "$REDIS_HOST" ]; then
+              REDIS_HOST=ecommerce-redis
+            fi
+            if [ -z "$REDIS_PORT" ]; then
+              REDIS_PORT=36379
+            fi
+          fi
+          echo "REDIS_URL=$REDIS_URL" >> .env
+          echo "REDIS_HOST=$REDIS_HOST" >> .env
+          echo "REDIS_PORT=$REDIS_PORT" >> .env
+          echo "REDIS_PASSWORD=$REDIS_PASSWORD" >> .env
+          echo "SUPABASE_URL=${{ secrets.SUPABASE_URL }}" >> .env
+          echo "SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}" >> .env
+          echo "SUPABASE_BUCKET_NAME=${{ secrets.SUPABASE_BUCKET_NAME }}" >> .env
+          echo "SUPABASE_STORAGE_PUBLIC_URL=${{ secrets.SUPABASE_STORAGE_PUBLIC_URL }}" >> .env
+          echo "SUPABASE_DEFAULT_IMAGE_PATH=${{ secrets.SUPABASE_DEFAULT_IMAGE_PATH }}" >> .env
+          echo "PAYOS_CLIENT_ID=${{ secrets.PAYOS_CLIENT_ID }}" >> .env
+          echo "PAYOS_API_KEY=${{ secrets.PAYOS_API_KEY }}" >> .env
+          echo "PAYOS_CHECKSUM_KEY=${{ secrets.PAYOS_CHECKSUM_KEY }}" >> .env
+          echo "PAYOS_RETURN_URL=${{ secrets.PAYOS_RETURN_URL }}" >> .env
+          echo "PAYOS_CANCEL_URL=${{ secrets.PAYOS_CANCEL_URL }}" >> .env
+          echo "LANDING_PAGE_URL=${{ secrets.LANDING_PAGE_URL }}" >> .env
+          echo "ADMIN_PANEL_URL=${{ secrets.ADMIN_PANEL_URL }}" >> .env
+
+      - name: Verify .env file
+        run: |
+          echo "Verifying .env file creation..."
+          if [ ! -f .env ]; then
+            echo "Error: .env file not found!"
+            exit 1
+          fi
+
+          echo ".env file created successfully"
+          echo "Environment variables verification:"
+
+          while IFS='=' read -r key value; do
+            if [[ -n "$key" && -n "$value" ]]; then
+              first_char="${value:0:5}"
+              masked_value="${first_char}$(printf '%.0s*' {1..10})"
+              echo "  $key: $masked_value"
+            fi
+          done < .env
+
+          echo "All environment variables are configured"
+
+      - name: Try build with cache
+        id: build_cache
+        continue-on-error: true
+        run: |
+          docker build -t ecommerce-backend:${{ steps.timestamp.outputs.timestamp }} .
+
+      - name: Build without cache if failed
+        if: steps.build_cache.outcome == 'failure'
+        run: |
+          echo "Retrying build without cache..."
+          docker build --no-cache -t ecommerce-backend:${{ steps.timestamp.outputs.timestamp }} .
+
+      - name: Stop and remove old container
+        run: |
+          docker network inspect ecommerce-network >/dev/null 2>&1 || docker network create ecommerce-network
+
+          REDIS_CONTAINER=$(docker ps -a -q --filter "name=^ecommerce-redis$")
+          REDIS_NEEDS_CREATE=1
+          if [ -n "$REDIS_CONTAINER" ]; then
+            if docker inspect ecommerce-redis --format '{{json .Args}}' 2>/dev/null | grep -q '36379'; then
+              REDIS_NEEDS_CREATE=0
+              docker start ecommerce-redis >/dev/null 2>&1 || true
+            fi
+          fi
+          if [ "$REDIS_NEEDS_CREATE" -eq 1 ]; then
+            if [ -n "$REDIS_CONTAINER" ]; then
+              docker stop ecommerce-redis >/dev/null 2>&1 || true
+              docker rm ecommerce-redis >/dev/null 2>&1 || true
+            fi
+            docker run -d \
+              --name ecommerce-redis \
+              --restart unless-stopped \
+              --network ecommerce-network \
+              -v ecommerce-redis-data:/data \
+              redis:7-alpine \
+              redis-server --appendonly yes --port 36379
+          fi
+
+          CONTAINERS=$(docker ps -a -q --filter "name=ecommerce-backend")
+          if [ -n "$CONTAINERS" ]; then
+            echo "$CONTAINERS" | xargs docker stop
+            echo "$CONTAINERS" | xargs docker rm
+          fi
+
+      - name: Run container
+        run: |
+          docker run -d \
+            --name ecommerce-backend-${{ steps.timestamp.outputs.timestamp }} \
+            --restart unless-stopped \
+            --network ecommerce-network \
+            -p 8080:8080 \
+            --add-host=host.docker.internal:host-gateway \
+            --env-file .env \
+            ecommerce-backend:${{ steps.timestamp.outputs.timestamp }}
+
+      - name: Verify deployment
+        run: |
+          sleep 8
+          docker ps | grep ecommerce-backend-${{ steps.timestamp.outputs.timestamp }}
+          curl -f http://localhost:8080/docs || echo "App starting..."
+
+      - name: Clean up old images
+        run: |
+          docker image prune -af --filter "until=24h"
+
+      - name: Show logs on failure
+        if: failure()
+        run: |
+          docker logs ecommerce-backend-${{ steps.timestamp.outputs.timestamp }} --tail 100 || \
+            docker logs $(docker ps -a -q --filter "name=ecommerce-backend" | head -1) --tail 100 || true

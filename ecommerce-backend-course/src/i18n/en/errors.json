@@ -1,0 +1,111 @@
+{
+    "common": {
+        "authRequired": "Authentication required",
+        "userNotFound": "User not found",
+        "idRequired": "ID is required",
+        "internalServerError": "Internal server error",
+        "tooManyRequests": "Too many requests. Please slow down and try again later.",
+        "localeRequired": "Missing locale parameter",
+        "unsupportedLocale": "Unsupported locale: {locale}",
+        "invalidLocale": "Invalid locale. Supported: {locales}",
+        "defaultLocaleNoTranslation": "Locale \"{locale}\" is the default language and is not stored as a separate translation"
+    },
+    "product": {
+        "notFound": "Product not found",
+        "notFoundById": "Product with ID {productId} not found",
+        "variantNotFound": "Product variant not found",
+        "variantUpdateIncomplete": "When updating variants, both options and variants are required",
+        "variantsRequiredOnCreate": "Products with variants must include options and variants",
+        "cannotDisableVariantsWithData": "Cannot set hasVariants=false while sending variant data",
+        "variantSkuUnknownOption": "Variant SKU \"{sku}\" references unknown option value: \"{optionValue}\"",
+        "variantSkuDuplicateOption": "Option value \"{optionValue}\" is duplicated across options; values must be unique per product",
+        "requiresVariantSelection": "This product has variants; please select a variant",
+        "insufficientStock": "Insufficient stock",
+        "outOfStock": "Product {label} is out of stock or quantity is insufficient",
+        "optionNotFound": "Product option not found",
+        "optionValueNotFound": "Product option value not found",
+        "attributeNotFound": "Product attribute not found",
+        "imageNotFound": "Product image not found",
+        "imageNotFoundById": "Product image #{id} does not exist"
+    },
+    "category": {
+        "notFound": "Category not found",
+        "translationNotFound": "No category #{categoryId} translation for locale \"{locale}\""
+    },
+    "catalog": {
+        "productTranslationNotFound": "No product #{productId} translation for locale \"{locale}\"",
+        "optionTranslationNotFound": "No option #{optionId} translation for locale \"{locale}\"",
+        "optionValueTranslationNotFound": "No option value #{optionValueId} translation for locale \"{locale}\"",
+        "attributeTranslationNotFound": "No attribute #{attributeId} translation for locale \"{locale}\""
+    },
+    "order": {
+        "notFound": "Order not found",
+        "itemNotFound": "Order item not found",
+        "noItems": "Order has no items",
+        "alreadyPaid": "Order has already been paid",
+        "onlyPendingDeletable": "Only pending orders can be deleted",
+        "guestCannotClaim": "Guest accounts cannot claim orders",
+        "couponOnlyPending": "Coupons can only be applied to pending orders",
+        "emptyCartCoupon": "Cart is empty; cannot apply a coupon",
+        "cannotAddNonPending": "Cannot add items to a non-pending order",
+        "cannotUpdateNonPending": "Cannot update items in a non-pending order",
+        "cannotRemoveNonPending": "Cannot remove items from a non-pending order",
+        "quantityMustBePositive": "Quantity must be greater than 0",
+        "guestSessionMissing": "Missing guest session cookie to verify cart ownership",
+        "guestSessionInvalid": "Guest session is invalid or expired (max 12 hours)",
+        "guestOrderMismatch": "Order does not belong to this guest cart or is already linked"
+    },
+    "payment": {
+        "notFound": "Payment not found",
+        "notFoundWebhook": "No payment found for this webhook",
+        "notLinkedToOrder": "Payment is not linked to an order",
+        "alreadyCompleted": "Payment is already completed",
+        "validPaymentExists": "Order already has a valid payment",
+        "payosNotConfigured": "PayOS is not configured",
+        "invalidAmount": "Invalid amount",
+        "amountMismatch": "Payment amount does not match order total",
+        "payosInternal": "PayOS is not configured",
+        "forbiddenCreate": "You cannot create a payment for this order",
+        "forbiddenAccess": "You cannot access this payment",
+        "refundOnlyCompleted": "Refunds are only allowed for completed payments",
+        "returnUrlNotConfigured": "PAYOS_RETURN_URL is not configured",
+        "cancelUrlNotConfigured": "PAYOS_CANCEL_URL is not configured"
+    },
+    "coupon": {
+        "notFound": "Coupon not found",
+        "notExists": "Coupon code does not exist",
+        "codeExists": "Coupon code already exists",
+        "usageLimitReached": "Coupon usage limit reached",
+        "notAvailable": "Coupon is not available",
+        "validUntilBeforeFrom": "validUntil must be after validFrom",
+        "expiredOrNotActive": "Coupon has expired or is not active yet",
+        "minOrderNotMet": "Order minimum not met: {amount}",
+        "userLimitReached": "You have reached the usage limit for this coupon",
+        "invalidType": "Invalid coupon type",
+        "percentMax100": "Percentage discount cannot exceed 100"
+    },
+    "account": {
+        "notFound": "Account not found"
+    },
+    "profile": {
+        "userNotFound": "User not found",
+        "addressNotFound": "Address not found"
+    },
+    "auth": {
+        "tokenExpired": "Token has expired",
+        "invalidTokenPayload": "Invalid token payload",
+        "emailMismatch": "Email does not match the token",
+        "tokenInvalid": "Invalid token",
+        "emailSendFailed": "Failed to send email",
+        "secretNotConfigured": "BETTER_AUTH_SECRET is not configured",
+        "verificationFailed": "Verification failed: {reason}",
+        "storefrontOnlyFlow": "This verification flow is only supported on the storefront (better-auth)"
+    },
+    "dashboard": {
+        "invalidToDate": "Invalid \"to\" date",
+        "invalidFromDate": "Invalid \"from\" date"
+    },
+    "validation": {
+        "failed": "Validation failed"
+    }
+}

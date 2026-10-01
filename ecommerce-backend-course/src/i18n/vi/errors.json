@@ -1,0 +1,111 @@
+{
+    "common": {
+        "authRequired": "Yêu cầu đăng nhập",
+        "userNotFound": "Không tìm thấy người dùng",
+        "idRequired": "Thiếu ID",
+        "internalServerError": "Lỗi máy chủ nội bộ",
+        "tooManyRequests": "Quá nhiều yêu cầu. Vui lòng thử lại sau.",
+        "localeRequired": "Thiếu tham số locale",
+        "unsupportedLocale": "Locale không được hỗ trợ: {locale}",
+        "invalidLocale": "Locale không hợp lệ. Hỗ trợ: {locales}",
+        "defaultLocaleNoTranslation": "Locale \"{locale}\" là ngôn ngữ gốc, không lưu bản dịch riêng"
+    },
+    "product": {
+        "notFound": "Không tìm thấy sản phẩm",
+        "notFoundById": "Không tìm thấy sản phẩm với ID {productId}",
+        "variantNotFound": "Không tìm thấy biến thể sản phẩm",
+        "variantUpdateIncomplete": "Khi cập nhật variant, cần gửi đầy đủ options và variants",
+        "variantsRequiredOnCreate": "Sản phẩm có biến thể bắt buộc gửi options và variants",
+        "cannotDisableVariantsWithData": "Không thể đặt hasVariants=false khi vẫn gửi variant data",
+        "variantSkuUnknownOption": "Variant SKU \"{sku}\" chứa option value không tồn tại: \"{optionValue}\"",
+        "variantSkuDuplicateOption": "Option value \"{optionValue}\" bị trùng ở nhiều option, cần unique theo product",
+        "requiresVariantSelection": "Sản phẩm này có biến thể, vui lòng chọn variant",
+        "insufficientStock": "Không đủ tồn kho",
+        "outOfStock": "Sản phẩm {label} đã hết hàng hoặc không đủ số lượng",
+        "optionNotFound": "Không tìm thấy tùy chọn sản phẩm",
+        "optionValueNotFound": "Không tìm thấy giá trị tùy chọn",
+        "attributeNotFound": "Không tìm thấy thuộc tính sản phẩm",
+        "imageNotFound": "Không tìm thấy ảnh sản phẩm",
+        "imageNotFoundById": "Ảnh sản phẩm #{id} không tồn tại"
+    },
+    "category": {
+        "notFound": "Không tìm thấy danh mục",
+        "translationNotFound": "Không có bản dịch danh mục #{categoryId} cho locale \"{locale}\""
+    },
+    "catalog": {
+        "productTranslationNotFound": "Không có bản dịch sản phẩm #{productId} cho locale \"{locale}\"",
+        "optionTranslationNotFound": "Không có bản dịch option #{optionId} cho locale \"{locale}\"",
+        "optionValueTranslationNotFound": "Không có bản dịch option value #{optionValueId} cho locale \"{locale}\"",
+        "attributeTranslationNotFound": "Không có bản dịch attribute #{attributeId} cho locale \"{locale}\""
+    },
+    "order": {
+        "notFound": "Không tìm thấy đơn hàng",
+        "itemNotFound": "Không tìm thấy mục đơn hàng",
+        "noItems": "Đơn hàng không có sản phẩm",
+        "alreadyPaid": "Đơn hàng đã thanh toán thành công",
+        "onlyPendingDeletable": "Chỉ có thể xóa đơn hàng đang chờ xử lý",
+        "guestCannotClaim": "Tài khoản guest không thể claim",
+        "couponOnlyPending": "Chỉ có thể áp dụng mã cho đơn đang chờ thanh toán",
+        "emptyCartCoupon": "Giỏ hàng trống, không thể áp dụng mã giảm giá",
+        "cannotAddNonPending": "Không thể thêm sản phẩm vào đơn không ở trạng thái chờ",
+        "cannotUpdateNonPending": "Không thể cập nhật đơn không ở trạng thái chờ",
+        "cannotRemoveNonPending": "Không thể xóa mục khỏi đơn không ở trạng thái chờ",
+        "quantityMustBePositive": "Số lượng phải lớn hơn 0",
+        "guestSessionMissing": "Thiếu phiên guest (cookie) để xác nhận quyền với giỏ hàng",
+        "guestSessionInvalid": "Phiên guest không hợp lệ hoặc đã hết hạn (tối đa 12 giờ)",
+        "guestOrderMismatch": "Đơn hàng không thuộc giỏ guest hoặc đã được liên kết"
+    },
+    "payment": {
+        "notFound": "Không tìm thấy payment",
+        "notFoundWebhook": "Không tìm thấy payment phù hợp với webhook",
+        "notLinkedToOrder": "Payment không gắn với đơn hàng",
+        "alreadyCompleted": "Payment đã ở trạng thái completed",
+        "validPaymentExists": "Đơn hàng đã có payment hợp lệ",
+        "payosNotConfigured": "Hệ thống PayOS chưa được cấu hình",
+        "invalidAmount": "Số tiền không hợp lệ",
+        "amountMismatch": "Số tiền thanh toán không khớp với tổng đơn hàng",
+        "payosInternal": "PayOS chưa được cấu hình",
+        "forbiddenCreate": "Bạn không thể tạo payment cho đơn hàng này",
+        "forbiddenAccess": "Bạn không thể truy cập payment này",
+        "refundOnlyCompleted": "Chỉ có thể hoàn tiền cho payment đã completed",
+        "returnUrlNotConfigured": "PAYOS_RETURN_URL chưa được cấu hình",
+        "cancelUrlNotConfigured": "PAYOS_CANCEL_URL chưa được cấu hình"
+    },
+    "coupon": {
+        "notFound": "Không tìm thấy mã giảm giá",
+        "notExists": "Mã giảm giá không tồn tại",
+        "codeExists": "Mã coupon đã tồn tại",
+        "usageLimitReached": "Mã đã hết lượt sử dụng",
+        "notAvailable": "Mã không khả dụng",
+        "validUntilBeforeFrom": "validUntil phải sau validFrom",
+        "expiredOrNotActive": "Mã đã hết hạn hoặc chưa có hiệu lực",
+        "minOrderNotMet": "Đơn chưa đạt giá trị tối thiểu {amount}đ",
+        "userLimitReached": "Bạn đã dùng hết lượt áp dụng mã này",
+        "invalidType": "Loại coupon không hợp lệ",
+        "percentMax100": "Giảm theo %: discountValue không được vượt quá 100"
+    },
+    "account": {
+        "notFound": "Không tìm thấy tài khoản"
+    },
+    "profile": {
+        "userNotFound": "Không tìm thấy người dùng",
+        "addressNotFound": "Không tìm thấy địa chỉ"
+    },
+    "auth": {
+        "tokenExpired": "Token đã hết hạn",
+        "invalidTokenPayload": "Payload token không hợp lệ",
+        "emailMismatch": "Email không khớp với token",
+        "tokenInvalid": "Token không hợp lệ",
+        "emailSendFailed": "Gửi email thất bại",
+        "secretNotConfigured": "BETTER_AUTH_SECRET chưa được cấu hình",
+        "verificationFailed": "Xác thực thất bại: {reason}",
+        "storefrontOnlyFlow": "Luồng xác thực này chỉ hỗ trợ trên storefront (better-auth)"
+    },
+    "dashboard": {
+        "invalidToDate": "Ngày \"to\" không hợp lệ",
+        "invalidFromDate": "Ngày \"from\" không hợp lệ"
+    },
+    "validation": {
+        "failed": "Dữ liệu không hợp lệ"
+    }
+}

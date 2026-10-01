@@ -1,0 +1,126 @@
+{
+  "index_patterns": ["products*"],
+  "template": {
+    "settings": {
+      "number_of_shards": 1,
+      "number_of_replicas": 0,
+      "analysis": {
+        "analyzer": {
+          "product_text": {
+            "type": "custom",
+            "tokenizer": "standard",
+            "filter": ["lowercase", "asciifolding"]
+          }
+        }
+      }
+    },
+    "mappings": {
+      "properties": {
+        "id": { "type": "integer" },
+        "category_id": { "type": "integer" },
+        "category_name": {
+          "type": "text",
+          "analyzer": "product_text",
+          "fields": {
+            "keyword": { "type": "keyword" }
+          }
+        },
+        "name": {
+          "type": "text",
+          "analyzer": "product_text",
+          "fields": {
+            "keyword": { "type": "keyword" }
+          }
+        },
+        "slug": { "type": "keyword" },
+        "short_description": {
+          "type": "text",
+          "analyzer": "product_text"
+        },
+        "description": {
+          "type": "text",
+          "analyzer": "product_text"
+        },
+        "i18n": {
+          "type": "object",
+          "dynamic": true,
+          "properties": {
+            "en": {
+              "properties": {
+                "name": {
+                  "type": "text",
+                  "analyzer": "product_text",
+                  "fields": { "keyword": { "type": "keyword" } }
+                },
+                "short_description": {
+                  "type": "text",
+                  "analyzer": "product_text"
+                },
+                "description": {
+                  "type": "text",
+                  "analyzer": "product_text"
+                }
+              }
+            },
+            "ja": {
+              "properties": {
+                "name": {
+                  "type": "text",
+                  "analyzer": "product_text",
+                  "fields": { "keyword": { "type": "keyword" } }
+                },
+                "short_description": {
+                  "type": "text",
+                  "analyzer": "product_text"
+                },
+                "description": {
+                  "type": "text",
+                  "analyzer": "product_text"
+                }
+              }
+            },
+            "ko": {
+              "properties": {
+                "name": {
+                  "type": "text",
+                  "analyzer": "product_text",
+                  "fields": { "keyword": { "type": "keyword" } }
+                },
+                "short_description": {
+                  "type": "text",
+                  "analyzer": "product_text"
+                },
+                "description": {
+                  "type": "text",
+                  "analyzer": "product_text"
+                }
+              }
+            }
+          }
+        },
+        "category_i18n": {
+          "type": "object",
+          "dynamic": true
+        },
+        "price": { "type": "float" },
+        "compare_at_price": { "type": "float" },
+        "stock_quantity": { "type": "integer" },
+        "variant_stock_quantity": { "type": "integer" },
+        "effective_stock_quantity": { "type": "integer" },
+        "stock_status": { "type": "keyword" },
+        "sku": { "type": "keyword" },
+        "has_variants": { "type": "boolean" },
+        "weight": { "type": "float" },
+        "is_active": { "type": "boolean" },
+        "is_featured": { "type": "boolean" },
+        "view_count": { "type": "integer" },
+        "rating_average": { "type": "float" },
+        "review_count": { "type": "integer" },
+        "created_at": { "type": "date" },
+        "updated_at": { "type": "date" }
+      }
+    }
+  },
+  "priority": 200,
+  "version": 2
+}

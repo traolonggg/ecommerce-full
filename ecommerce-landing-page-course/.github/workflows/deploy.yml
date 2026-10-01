@@ -1,0 +1,124 @@
+name: Deploy ecommerce-landing-page
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set build timestamp
+        id: timestamp
+        run: echo "timestamp=$(date +%Y%m%d-%H%M%S)" >> $GITHUB_OUTPUT
+
+      - name: Create .env file
+        run: |
+          echo "PORT=3002" >> .env
+          echo "NEXT_PUBLIC_APP_URL=${{ secrets.NEXT_PUBLIC_APP_URL }}" >> .env
+          echo "NEXT_PUBLIC_API_URL=${{ secrets.NEXT_PUBLIC_API_URL }}" >> .env
+          echo "NEXT_PUBLIC_SHOP_URL=${{ secrets.NEXT_PUBLIC_SHOP_URL }}" >> .env
+          echo "DB_HOST=${{ secrets.DB_HOST }}" >> .env
+          echo "DB_PORT=${{ secrets.DB_PORT }}" >> .env
+          echo "DB_USERNAME=${{ secrets.DB_USERNAME }}" >> .env
+          echo "DB_PASSWORD=${{ secrets.DB_PASSWORD }}" >> .env
+          echo "DB_NAME=${{ secrets.DB_NAME }}" >> .env
+          echo "SMTP_USER=${{ secrets.SMTP_USER }}" >> .env
+          echo "SMTP_PASS=${{ secrets.SMTP_PASS }}" >> .env
+          echo "SMTP_FROM=${{ secrets.SMTP_FROM }}" >> .env
+          echo "GOOGLE_CLIENT_ID=${{ secrets.GOOGLE_CLIENT_ID }}" >> .env
+          echo "GOOGLE_CLIENT_SECRET=${{ secrets.GOOGLE_CLIENT_SECRET }}" >> .env
+          echo "BETTER_AUTH_URL=${{ secrets.BETTER_AUTH_URL }}" >> .env
+          echo "BETTER_AUTH_APP_URL=${{ secrets.BETTER_AUTH_APP_URL }}" >> .env
+          echo "BETTER_AUTH_SECRET=${{ secrets.BETTER_AUTH_SECRET }}" >> .env
+          echo "BETTER_AUTH_COOKIE_DOMAIN=${{ secrets.BETTER_AUTH_COOKIE_DOMAIN }}" >> .env
+          echo "BETTER_AUTH_SAMESITE_NONE=${{ secrets.BETTER_AUTH_SAMESITE_NONE }}" >> .env
+          echo "BETTER_AUTH_TRUSTED_ORIGINS=${{ secrets.BETTER_AUTH_TRUSTED_ORIGINS }}" >> .env
+          echo "CLIENT_URL=${{ secrets.CLIENT_URL }}" >> .env
+
+      - name: Verify .env file
+        run: |
+          echo "Verifying .env file creation..."
+          if [ ! -f .env ]; then
+            echo "Error: .env file not found!"
+            exit 1
+          fi
+
+          echo ".env file created successfully"
+          echo "Environment variables verification:"
+
+          while IFS='=' read -r key value; do
+            if [[ -n "$key" && -n "$value" ]]; then
+              first_char="${value:0:5}"
+              masked_value="${first_char}$(printf '%.0s*' {1..10})"
+              echo "  $key: $masked_value"
+            fi
+          done < .env
+
+          echo "All environment variables are configured"
+
+      - name: Try build with cache
+        id: build_cache
+        continue-on-error: true
+        env:
+          NEXT_PUBLIC_API_URL: ${{ secrets.NEXT_PUBLIC_API_URL }}
+          NEXT_PUBLIC_SHOP_URL: ${{ secrets.NEXT_PUBLIC_SHOP_URL }}
+          NEXT_PUBLIC_APP_URL: ${{ secrets.NEXT_PUBLIC_APP_URL }}
+        run: |
+          docker build -t ecommerce-landing-page:${{ steps.timestamp.outputs.timestamp }} \
+            --build-arg NEXT_PUBLIC_API_URL="$NEXT_PUBLIC_API_URL" \
+            --build-arg NEXT_PUBLIC_SHOP_URL="$NEXT_PUBLIC_SHOP_URL" \
+            --build-arg NEXT_PUBLIC_APP_URL="$NEXT_PUBLIC_APP_URL" \
+            .
+
+      - name: Build without cache if failed
+        if: steps.build_cache.outcome == 'failure'
+        env:
+          NEXT_PUBLIC_API_URL: ${{ secrets.NEXT_PUBLIC_API_URL }}
+          NEXT_PUBLIC_SHOP_URL: ${{ secrets.NEXT_PUBLIC_SHOP_URL }}
+          NEXT_PUBLIC_APP_URL: ${{ secrets.NEXT_PUBLIC_APP_URL }}
+        run: |
+          echo "Retrying build without cache..."
+          docker build --no-cache -t ecommerce-landing-page:${{ steps.timestamp.outputs.timestamp }} \
+            --build-arg NEXT_PUBLIC_API_URL="$NEXT_PUBLIC_API_URL" \
+            --build-arg NEXT_PUBLIC_SHOP_URL="$NEXT_PUBLIC_SHOP_URL" \
+            --build-arg NEXT_PUBLIC_APP_URL="$NEXT_PUBLIC_APP_URL" \
+            .
+
+      - name: Stop and remove old container
+        run: |
+          CONTAINERS=$(docker ps -a -q --filter "name=ecommerce-landing-page")
+          if [ -n "$CONTAINERS" ]; then
+            echo "$CONTAINERS" | xargs docker stop
+            echo "$CONTAINERS" | xargs docker rm
+          fi
+
+      - name: Run container
+        run: |
+          docker run -d \
+            --name ecommerce-landing-page-${{ steps.timestamp.outputs.timestamp }} \
+            --restart unless-stopped \
+            -p 3002:3002 \
+            --env-file .env \
+            ecommerce-landing-page:${{ steps.timestamp.outputs.timestamp }}
+
+      - name: Verify deployment
+        run: |
+          sleep 5
+          docker ps | grep ecommerce-landing-page-${{ steps.timestamp.outputs.timestamp }}
+          curl -f http://localhost:3002 || echo "App starting..."
+
+      - name: Clean up old images
+        run: |
+          docker image prune -af --filter "until=24h"
+
+      - name: Show logs on failure
+        if: failure()
+        run: |
+          docker logs ecommerce-landing-page-${{ steps.timestamp.outputs.timestamp }} --tail 100 || \
+            docker logs $(docker ps -a -q --filter "name=ecommerce-landing-page" | head -1) --tail 100 || true

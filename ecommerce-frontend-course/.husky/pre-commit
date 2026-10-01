@@ -1,0 +1,9 @@
+# Run SVGO on staged SVG files
+staged_svgs=$(git diff --cached --name-only --diff-filter=ACM | grep '\.svg$' || true)
+
+if [ ! -z "$staged_svgs" ]; then
+  echo "🔧 Optimizing SVG files with SVGO..."
+  pnpm exec svgo $staged_svgs
+  git add $staged_svgs
+  echo "✅ SVG files optimized and re-staged"
+fi
