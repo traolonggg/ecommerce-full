@@ -11,7 +11,7 @@ const nextConfig: NextConfig = {
       fullUrl: true,
     },
   },
-  serverExternalPackages: ["pg", "nodemailer"],
+  serverExternalPackages: ["pg", "nodemailer", "better-auth", "three"],
   images: {
     remotePatterns: [
       {
