@@ -51,10 +51,32 @@ export function ProductForm({ initialData, isEdit }: ProductFormProps) {
 
     setIsSubmitting(true);
     try {
+      // Auto-generate slug từ name nếu rỗng
+      const slug =
+        formData.slug.trim() ||
+        formData.name
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/đ/g, 'd')
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '');
+
+      // Auto-generate SKU nếu rỗng
+      const sku =
+        formData.sku.trim() ||
+        `SKU-${Date.now().toString(36).toUpperCase()}`;
+
+      // DTO backend KHÔNG có imageUrl (ảnh nằm ở bảng product_images riêng)
+      // nên phải loại bỏ trước khi gửi
+      const { imageUrl, ...rest } = formData;
+
       const payload = {
-        ...formData,
+        ...rest,
+        slug,
+        sku,
         price: Number(formData.price),
-        compareAtPrice: Number(formData.compareAtPrice) || null,
+        compareAtPrice: Number(formData.compareAtPrice) || undefined,
         stockQuantity: Number(formData.stockQuantity),
         categoryId: Number(formData.categoryId),
       };
