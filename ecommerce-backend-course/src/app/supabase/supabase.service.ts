@@ -1,19 +1,21 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
 @Injectable()
 export class SupabaseService {
-    private supabase: SupabaseClient;
+    private supabase: SupabaseClient | null = null;
+    private readonly logger = new Logger(SupabaseService.name);
 
     constructor(private configService: ConfigService) {
         const supabaseUrl = this.configService.get<string>('SUPABASE_URL');
         const supabaseKey = this.configService.get<string>('SUPABASE_ANON_KEY');
 
         if (!supabaseUrl || !supabaseKey) {
-            throw new Error(
-                'Supabase URL and Key must be configured in environment variables',
+            this.logger.warn(
+                'Supabase integration disabled: SUPABASE_URL / SUPABASE_ANON_KEY not configured',
             );
+            return;
         }
 
         this.supabase = createClient(supabaseUrl, supabaseKey);
@@ -97,6 +99,7 @@ export class SupabaseService {
     }
 
     getClient(): SupabaseClient {
+        if (!this.supabase) throw new Error('Supabase is not configured');
         return this.supabase;
     }
 
@@ -106,6 +109,7 @@ export class SupabaseService {
         file: Buffer,
         contentType: string,
     ): Promise<{ data: any; error: any }> {
+        if (!this.supabase) throw new Error('Supabase is not configured');
         const { data, error } = await this.supabase.storage
             .from(bucket)
             .upload(filePath, file, {
@@ -139,6 +143,7 @@ export class SupabaseService {
         bucket: string,
         filePath: string,
     ): Promise<{ data: any; error: any }> {
+        if (!this.supabase) throw new Error('Supabase is not configured');
         const { data, error } = await this.supabase.storage
             .from(bucket)
             .remove([filePath]);
@@ -150,6 +155,7 @@ export class SupabaseService {
         bucket: string,
         filePaths: string[],
     ): Promise<{ data: any; error: any }> {
+        if (!this.supabase) throw new Error('Supabase is not configured');
         const { data, error } = await this.supabase.storage
             .from(bucket)
             .remove(filePaths);

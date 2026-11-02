@@ -3,6 +3,7 @@ import { hasBetterAuthSessionCookie } from "@/lib/auth/session-cookie";
 
 // Protected routes that require authentication
 const PROTECTED_ROUTES = [
+  "/admin",
   "/product/account",
   "/product/payment",
   "/product/order-status",

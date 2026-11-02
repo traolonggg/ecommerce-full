@@ -203,6 +203,40 @@ export interface ProductReview {
   createdAt: string;
   updatedAt: string;
   deletedAt: string | null;
+  user?: {
+    id: string;
+    name: string;
+    image?: string | null;
+  };
+}
+
+export interface ReviewPaginatedResponse {
+  items: ProductReview[];
+  page: number;
+  pageSize: number;
+  totalItems: number;
+  totalPages: number;
+  ratingAverage: number;
+  ratingDistribution: Record<string, number>;
+}
+
+export interface CreateReviewDto {
+  rating: number;
+  comment?: string;
+  orderId?: number;
+}
+
+export interface UpdateReviewDto {
+  rating?: number;
+  comment?: string;
+}
+
+export interface WishlistItem {
+  id: number;
+  userId: string;
+  productId: number;
+  createdAt: string;
+  product?: ProductDetail;
 }
 
 export interface ProductDetail extends Product {

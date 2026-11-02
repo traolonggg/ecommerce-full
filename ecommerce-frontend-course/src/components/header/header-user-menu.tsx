@@ -82,6 +82,26 @@ export function UserMenu({ user, loading, isSigningOut = false, onSignOut, signI
           asChild
           className="rounded-xl focus:bg-primary/5 focus:text-primary transition-all duration-150 ease-out cursor-pointer"
         >
+          <Link href="/product/wishlist" className="w-full flex items-center justify-between font-semibold">
+            <span>Sản phẩm yêu thích</span>
+            <span className="text-rose-500 text-xs">♥</span>
+          </Link>
+        </DropdownMenuItem>
+        {user.role === 'admin' && (
+          <DropdownMenuItem
+            asChild
+            className="rounded-xl focus:bg-primary/5 focus:text-primary transition-all duration-150 ease-out cursor-pointer"
+          >
+            <Link href="/admin/dashboard" className="w-full flex items-center justify-between font-semibold text-primary">
+              <span>Trang quản trị Admin</span>
+              <span className="text-[10px] bg-primary/10 px-1.5 py-0.5 rounded font-mono">ADMIN</span>
+            </Link>
+          </DropdownMenuItem>
+        )}
+        <DropdownMenuItem
+          asChild
+          className="rounded-xl focus:bg-primary/5 focus:text-primary transition-all duration-150 ease-out cursor-pointer"
+        >
           <a href={shopCatalogHref} className="w-full flex items-center justify-between font-semibold">
             <span>{t("products")}</span>
           </a>

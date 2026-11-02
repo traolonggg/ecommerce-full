@@ -8,11 +8,14 @@ import { ProductOptionValue } from '../product/entities/product-option-value.ent
 import { VariantOptionValue } from '../product/entities/variant-option-value.entity';
 import { ProductAttribute } from '../product/entities/product-attribute.entity';
 import { Review } from '../product/entities/review.entity';
+import { Order } from '../order/entities/order.entity';
 import { ProductService } from './product.service';
 import { ProductController } from './product.controller';
 import { ProductElkController } from './product-elk.controller';
 import { ProductSearchElkService } from './product-search-elk.service';
 import { ProductSearchService } from './product-search.service';
+import { ReviewService } from './review.service';
+import { ReviewController } from './review.controller';
 import { RolesGuard } from '../../core/guards/role.guard';
 import { AuthGuard } from '../../core/guards/auth.guard';
 import { SessionAuthService } from '../auth/session-auth.service';
@@ -36,6 +39,7 @@ import { SupabaseModule } from '../supabase/supabase.module';
             VariantOptionValue,
             ProductAttribute,
             Review,
+            Order,
         ]),
         TypeOrmModule.forFeature([Category]),
         TypeOrmModule.forFeature([Session]),
@@ -44,17 +48,18 @@ import { SupabaseModule } from '../supabase/supabase.module';
         GuestModule,
         I18nModule,
     ],
-    controllers: [ProductController, ProductElkController],
+    controllers: [ProductController, ProductElkController, ReviewController],
     providers: [
         ProductService,
         ProductSearchService,
         ProductSearchElkService,
+        ReviewService,
         RolesGuard,
         AuthGuard,
         SessionAuthService,
         SessionService,
         UserService,
     ],
-    exports: [ProductService, ProductSearchService, ProductSearchElkService],
+    exports: [ProductService, ProductSearchService, ProductSearchElkService, ReviewService],
 })
 export class ProductModule {}

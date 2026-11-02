@@ -49,6 +49,7 @@ export async function ProductStaticContent({ product, locale, labels }: Props) {
   return (
     <>
       <ProductDetailTabs
+        productId={product.id}
         descriptionHtml={descriptionHtml}
         reviewCount={product.reviewCount}
         labels={{

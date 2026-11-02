@@ -1,8 +1,10 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from '../user/entities/user.entity';
 import { UpdateUserDto } from './dto/update-user.dto';
-import { Repository } from 'typeorm';
+import { QueryUserDto } from './dto/query-user.dto';
+import { Repository, Like } from 'typeorm';
+import { UserRole } from '../../shared/types/enums';
 
 @Injectable()
 export class UserService {
@@ -19,6 +21,10 @@ export class UserService {
         const user = await this.userRepository.findOne({
             where: { email: email },
         });
+
+        if (!user) {
+            throw new NotFoundException('User not found');
+        }
 
         return this.userRepository.update(
             {
@@ -41,5 +47,44 @@ export class UserService {
 
     getAllUsers() {
         return this.userRepository.find();
+    }
+
+    async getUsersPaginated(query: QueryUserDto) {
+        const page = Math.max(1, Number(query.page || 1));
+        const limit = Math.max(1, Math.min(Number(query.limit || 10), 100));
+        const skip = (page - 1) * limit;
+
+        const qb = this.userRepository.createQueryBuilder('user');
+
+        if (query.search) {
+            qb.where('user.name ILIKE :search OR user.email ILIKE :search', {
+                search: `%${query.search}%`,
+            });
+        }
+
+        if (query.role) {
+            qb.andWhere('user.role = :role', { role: query.role });
+        }
+
+        qb.orderBy('user.createdAt', 'DESC').skip(skip).take(limit);
+
+        const [items, totalItems] = await qb.getManyAndCount();
+
+        return {
+            items,
+            page,
+            pageSize: limit,
+            totalItems,
+            totalPages: Math.ceil(totalItems / limit),
+        };
+    }
+
+    async updateUserRole(id: string, role: string) {
+        const user = await this.getUser(id);
+        if (!user) {
+            throw new NotFoundException('User not found');
+        }
+        await this.userRepository.update({ id }, { role: role as UserRole });
+        return this.getUser(id);
     }
 }

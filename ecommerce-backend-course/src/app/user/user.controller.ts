@@ -1,8 +1,12 @@
 import {
+    Body,
     Controller,
+    Delete,
     Get,
     HttpCode,
     HttpStatus,
+    Param,
+    Patch,
     Query,
     Req,
 } from '@nestjs/common';
@@ -10,13 +14,26 @@ import { apiBadRequest, apiUnauthorized } from '../../shared/helpers/api-i18n';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ResEx } from '../../swagger/response-examples';
 import { UserService } from './user.service';
-import { UserRole } from 'src/shared/types/enums';
-import { RequireRoles } from 'src/core/decorators/roles-with-guard.decorator';
+import { UserRole } from '../../shared/types/enums';
+import { RequireRoles } from '../../core/decorators/roles-with-guard.decorator';
+import { QueryUserDto } from './dto/query-user.dto';
+import { UpdateUserRoleDto } from './dto/update-user-role.dto';
 
 @ApiTags('Người dùng (User)')
 @Controller('user')
 export class UserController {
     constructor(private readonly userService: UserService) {}
+
+    @Get()
+    @ApiOperation({
+        summary: 'Danh sách người dùng phân trang (Admin only)',
+        operationId: 'user_find_all_paginated',
+    })
+    @HttpCode(HttpStatus.OK)
+    @RequireRoles(UserRole.ADMIN)
+    async getUsers(@Query() query: QueryUserDto) {
+        return this.userService.getUsersPaginated(query);
+    }
 
     @Get('get-user')
     @ApiOperation({
@@ -39,5 +56,30 @@ export class UserController {
         }
 
         return this.userService.getUser(id);
+    }
+
+    @Patch(':id/role')
+    @ApiOperation({
+        summary: 'Cập nhật vai trò người dùng (Admin only)',
+        operationId: 'user_update_role',
+    })
+    @HttpCode(HttpStatus.OK)
+    @RequireRoles(UserRole.ADMIN)
+    async updateRole(
+        @Param('id') id: string,
+        @Body() dto: UpdateUserRoleDto,
+    ) {
+        return this.userService.updateUserRole(id, dto.role);
+    }
+
+    @Delete(':id')
+    @ApiOperation({
+        summary: 'Xoá người dùng (Admin only)',
+        operationId: 'user_delete',
+    })
+    @HttpCode(HttpStatus.OK)
+    @RequireRoles(UserRole.ADMIN)
+    async deleteUser(@Param('id') id: string) {
+        return this.userService.deleteUser(id);
     }
 }

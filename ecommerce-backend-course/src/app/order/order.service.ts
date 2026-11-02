@@ -13,6 +13,7 @@ import { Payment, PaymentStatusEnum } from '../payment/entities/payment.entity';
 import { User } from '../user/entities/user.entity';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { UpdateOrderDto } from './dto/update-order.dto';
+import { UpdateOrderStatusDto } from './dto/update-order-status.dto';
 import { AddOrderItemDto } from './dto/add-order-item.dto';
 import { UpdateOrderItemDto } from './dto/update-order-item.dto';
 import { OrderStatus, PaymentStatus, UserRole } from '../../shared/types/enums';
@@ -930,6 +931,33 @@ export class OrderService {
         }
 
         return this.findOne(orderId, userId);
+    }
+
+    async updateStatusByAdmin(
+        orderId: number,
+        adminUserId: string,
+        dto: UpdateOrderStatusDto,
+    ): Promise<Order> {
+        const order = await this.orderRepository.findOne({
+            where: { id: orderId },
+        });
+        if (!order) {
+            apiNotFound('errors.order.notFound');
+        }
+        const userUuid = await this.getUserUuid(adminUserId);
+        const updateData: Partial<Order> = { status: dto.status };
+        if (dto.paymentStatus !== undefined) {
+            updateData.paymentStatus = dto.paymentStatus;
+        }
+        if (dto.adminNote !== undefined) {
+            updateData.adminNote = dto.adminNote;
+        }
+        await this.createStatusHistory(orderId, userUuid, dto.status);
+        await this.orderRepository.update(orderId, updateData);
+        return this.orderRepository.findOne({
+            where: { id: orderId },
+            relations: ['items', 'items.product', 'items.variant', 'user'],
+        }) as Promise<Order>;
     }
 
     async remove(

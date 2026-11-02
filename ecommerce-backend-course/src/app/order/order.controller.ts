@@ -6,6 +6,7 @@ import {
     HttpCode,
     HttpStatus,
     Param,
+    Patch,
     Query,
     ParseIntPipe,
     Post,
@@ -23,6 +24,7 @@ import { ResEx } from '../../swagger/response-examples';
 import { OrderService } from './order.service';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { UpdateOrderDto } from './dto/update-order.dto';
+import { UpdateOrderStatusDto } from './dto/update-order-status.dto';
 import { AddOrderItemDto } from './dto/add-order-item.dto';
 import { UpdateOrderItemDto } from './dto/update-order-item.dto';
 import { UserRole } from '../../shared/types/enums';
@@ -247,6 +249,21 @@ export class OrderController {
             apiNotFound('errors.common.userNotFound');
         }
         return this.orderService.update(id, userId, dto);
+    }
+
+    @Patch(':id/status')
+    @ApiOperation({
+        summary: 'Admin cập nhật trạng thái đơn hàng',
+        operationId: 'order_update_status',
+    })
+    @HttpCode(HttpStatus.OK)
+    @RequireRoles(UserRole.ADMIN)
+    async updateStatus(
+        @Param('id', ParseIntPipe) id: number,
+        @Body() dto: UpdateOrderStatusDto,
+        @Req() req: any,
+    ) {
+        return this.orderService.updateStatusByAdmin(id, req.user.id, dto);
     }
 
     @Delete(':id')

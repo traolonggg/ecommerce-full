@@ -1,9 +1,12 @@
+'use client';
+
 import { Button } from "@/components/ui/button";
 import { Star, Heart } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { formatMoney } from "@/lib/locale/locale";
 import type { Locale } from "@/i18n/config";
+import { useWishlist } from "@/hooks/use-wishlist";
 
 interface ProductCardProps {
   id: number;
@@ -31,6 +34,9 @@ export function ProductCard({
   favoritesLabel,
   noImageLabel,
 }: ProductCardProps) {
+  const { isInWishlist, toggleWishlist, isToggling } = useWishlist();
+  const isFavorite = isInWishlist(id);
+
   return (
     <div className="h-full group">
       <div className="bg-card rounded-2xl overflow-hidden border border-border/50 h-full flex flex-col">
@@ -80,10 +86,23 @@ export function ProductCard({
             <Button
               size="icon"
               variant="outline"
-              className="rounded-xl h-10 w-10 lg:h-11 lg:w-11 shrink-0"
+              className={`rounded-xl h-10 w-10 lg:h-11 lg:w-11 shrink-0 transition-colors ${
+                isFavorite
+                  ? 'bg-rose-50 border-rose-200 text-rose-500 hover:bg-rose-100 hover:text-rose-600 dark:bg-rose-950/40 dark:border-rose-800'
+                  : ''
+              }`}
               aria-label={favoritesLabel}
+              disabled={isToggling}
+              onClick={(e) => {
+                e.preventDefault();
+                toggleWishlist(id);
+              }}
             >
-              <Heart className="w-4 h-4" />
+              <Heart
+                className={`w-4 h-4 transition-transform ${
+                  isFavorite ? 'fill-rose-500 text-rose-500 scale-110' : ''
+                }`}
+              />
             </Button>
           </div>
         </div>

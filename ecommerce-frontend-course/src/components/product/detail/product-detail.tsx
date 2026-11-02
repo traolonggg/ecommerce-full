@@ -9,6 +9,7 @@ import { Star, Loader2 } from "lucide-react";
 import { useProduct } from "@/hooks/use-products";
 import { useAddToCart } from "@/hooks/use-add-to-cart";
 import { useProductVariant } from "@/hooks/use-product-variant";
+import { useWishlist } from "@/hooks/use-wishlist";
 import { toast } from "sonner";
 import Link from "next/link";
 import { formatMoney } from "@/lib/locale/locale";
@@ -27,6 +28,7 @@ export function ProductDetail({ productId }: ProductDetailProps) {
 
   const { selectedVariant, sortedVariantOptions, displayImageUrl, variantSelectionLabel, setSelectedVariantId, selectedQuantity, setSelectedQuantity, currentStock, currentPrice, currentCompareAtPrice } = useProductVariant(product);
   const { isAddingToCart, handleAddToCart } = useAddToCart(product, selectedVariant, selectedQuantity);
+  const { isInWishlist, toggleWishlist } = useWishlist();
 
   const [shareCopied, setShareCopied] = useState(false);
   const handleShare = async () => {
@@ -111,6 +113,8 @@ export function ProductDetail({ productId }: ProductDetailProps) {
               currentStock={currentStock}
               isAddingToCart={isAddingToCart}
               shareCopied={shareCopied}
+              isFavorite={isInWishlist(productId)}
+              onToggleFavorite={() => toggleWishlist(productId)}
               onQuantityDecrease={() => setSelectedQuantity(Math.max(1, selectedQuantity - 1))}
               onQuantityIncrease={() => setSelectedQuantity(Math.min(currentStock, selectedQuantity + 1))}
               onAddToCart={handleAddToCart}

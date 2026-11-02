@@ -20,6 +20,7 @@ import { AccountProfileTab } from './account-profile-tab';
 import { AccountAddressesTab } from './account-addresses-tab';
 import { AccountAddressFormDialog } from './account-address-form-dialog';
 import { AccountOrdersTab } from './account-orders-tab';
+import { AccountWishlistTab } from './account-wishlist-tab';
 
 export function AccountPage() {
   const t = useTranslations('account');
@@ -48,7 +49,7 @@ export function AccountPage() {
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (initialTab && ['profile', 'addresses', 'orders'].includes(initialTab)) setActiveTab(initialTab);
+    if (initialTab && ['profile', 'addresses', 'orders', 'wishlist'].includes(initialTab)) setActiveTab(initialTab);
   }, [initialTab]);
 
   useEffect(() => {
@@ -94,10 +95,11 @@ export function AccountPage() {
           <Card><CardContent className="py-12 text-center text-muted-foreground">{t('loadError')}</CardContent></Card>
         ) : (
           <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-6">
-            <TabsList className="grid w-full max-w-md grid-cols-3">
+            <TabsList className="grid w-full max-w-lg grid-cols-4">
               <TabsTrigger value="profile">{t('tabProfile')}</TabsTrigger>
               <TabsTrigger value="addresses">{t('tabAddresses')}</TabsTrigger>
               <TabsTrigger value="orders">{t('tabOrders')}</TabsTrigger>
+              <TabsTrigger value="wishlist">Yêu thích</TabsTrigger>
             </TabsList>
 
             <TabsContent value="profile">
@@ -137,6 +139,10 @@ export function AccountPage() {
                 onNextPage={() => setPage(p => p + 1)}
                 labels={{ title: t('ordersTitle'), noOrders: t('noOrders'), loading: tCommon('loading'), orderDate: t('orderDate'), currentStep: t('currentStep'), paymentStatus: t('paymentStatus'), lineItems: t('lineItems'), viewDetail: t('viewDetail'), orderItemCount: t('orderItemCount', { count: 0 }).replace('0', ''), pageInfo: (p, tot) => t('pageInfo', { page: p, total: tot }), prevPage: t('prevPage'), nextPage: t('nextPage') }}
               />
+            </TabsContent>
+
+            <TabsContent value="wishlist">
+              <AccountWishlistTab locale={locale} />
             </TabsContent>
           </Tabs>
         )}

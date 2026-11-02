@@ -9,6 +9,8 @@ interface ProductAddToCartProps {
   currentStock: number;
   isAddingToCart: boolean;
   shareCopied: boolean;
+  isFavorite?: boolean;
+  onToggleFavorite?: () => void;
   onQuantityDecrease: () => void;
   onQuantityIncrease: () => void;
   onAddToCart: () => void;
@@ -33,6 +35,8 @@ export function ProductAddToCart({
   currentStock,
   isAddingToCart,
   shareCopied,
+  isFavorite = false,
+  onToggleFavorite,
   onQuantityDecrease,
   onQuantityIncrease,
   onAddToCart,
@@ -87,8 +91,22 @@ export function ProductAddToCart({
             )}
           </Button>
           <div className="flex gap-3 sm:gap-4">
-            <Button variant="outline" size="lg" className="flex-1 h-12 px-4 sm:flex-none sm:px-6">
-              <Heart className="h-5 w-5" />
+            <Button
+              variant="outline"
+              size="lg"
+              className={`flex-1 h-12 px-4 sm:flex-none sm:px-6 transition-colors ${
+                isFavorite
+                  ? 'bg-rose-50 border-rose-200 text-rose-500 hover:bg-rose-100 hover:text-rose-600 dark:bg-rose-950/40 dark:border-rose-800'
+                  : ''
+              }`}
+              onClick={onToggleFavorite}
+              title={isFavorite ? 'Bỏ yêu thích' : 'Thêm vào yêu thích'}
+            >
+              <Heart
+                className={`h-5 w-5 transition-transform ${
+                  isFavorite ? 'fill-rose-500 text-rose-500 scale-110' : ''
+                }`}
+              />
             </Button>
             <Button
               variant="outline"

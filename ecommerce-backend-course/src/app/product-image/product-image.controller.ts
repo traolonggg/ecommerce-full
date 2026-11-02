@@ -25,7 +25,7 @@ import {
 } from '@nestjs/swagger';
 import { ResEx } from '../../swagger/response-examples';
 import { FilesInterceptor } from '@nestjs/platform-express';
-import { MulterFile } from 'multer';
+
 import { ProductImageService } from './product-image.service';
 import { CreateProductImageDto } from './dto/create-product-image.dto';
 import { UpdateProductImageDto } from './dto/update-product-image.dto';
@@ -198,7 +198,7 @@ export class ProductImageController {
     @HttpCode(HttpStatus.CREATED)
     @RequireRoles(UserRole.ADMIN)
     async uploadFiles(
-        @UploadedFiles() files: MulterFile[],
+        @UploadedFiles() files: Express.Multer.File[],
         @Query('productId') productId?: string,
     ): Promise<UploadFilesResponseDto> {
         if (!files || files.length === 0) {
@@ -279,7 +279,7 @@ export class ProductImageController {
     @HttpCode(HttpStatus.CREATED)
     @RequireRoles(UserRole.ADMIN)
     async uploadAndCreateProductImages(
-        @UploadedFiles() files: MulterFile[],
+        @UploadedFiles() files: Express.Multer.File[],
         @Query('productId', ParseIntPipe) productId: number,
         @Query('altText') altText?: string,
         @Query('displayOrder') displayOrder?: string,

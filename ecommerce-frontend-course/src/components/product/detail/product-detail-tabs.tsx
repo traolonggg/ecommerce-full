@@ -1,7 +1,9 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ReviewSection } from "./review-section";
 
 interface ProductDetailTabsProps {
+  productId: number;
   descriptionHtml: string | null;
   reviewCount: number;
   labels: {
@@ -15,7 +17,7 @@ interface ProductDetailTabsProps {
   };
 }
 
-export function ProductDetailTabs({ descriptionHtml, reviewCount, labels }: ProductDetailTabsProps) {
+export function ProductDetailTabs({ productId, descriptionHtml, reviewCount, labels }: ProductDetailTabsProps) {
   return (
     <Card>
       <CardContent className="p-4 sm:p-6">
@@ -32,8 +34,8 @@ export function ProductDetailTabs({ descriptionHtml, reviewCount, labels }: Prod
               <p className="text-muted-foreground">{labels.noDescription}</p>
             )}
           </TabsContent>
-          <TabsContent value="reviews" className="space-y-4">
-            <div className="text-center py-10 text-muted-foreground">{labels.reviewsComingSoon}</div>
+          <TabsContent value="reviews" className="space-y-4 pt-2">
+            <ReviewSection productId={productId} />
           </TabsContent>
           <TabsContent value="shipping" className="space-y-4">
             <div className="space-y-4 text-muted-foreground">

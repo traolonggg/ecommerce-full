@@ -50,4 +50,28 @@ export const productService = {
     });
     return mapApiResponseToProductDetail(response);
   },
+
+  createProduct: async (data: any): Promise<ProductDetail> => {
+    return axiosInstance.post('/product', data);
+  },
+
+  updateProduct: async (id: number, data: any): Promise<ProductDetail> => {
+    return axiosInstance.put(`/product/${id}`, data);
+  },
+
+  deleteProduct: async (id: number): Promise<{ success: boolean }> => {
+    return axiosInstance.delete(`/product/${id}`);
+  },
+
+  createCategory: async (data: any): Promise<Category> => {
+    return axiosInstance.post('/category', data);
+  },
+
+  updateCategory: async (id: number, data: any): Promise<Category> => {
+    return axiosInstance.put(`/category/${id}`, data);
+  },
+
+  deleteCategory: async (id: number): Promise<{ success: boolean }> => {
+    return axiosInstance.delete(`/category/${id}`);
+  },
 };

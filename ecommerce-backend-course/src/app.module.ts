@@ -16,6 +16,7 @@ import { PaymentModule } from './app/payment/payment.module';
 import { AccountModule } from './app/account/account.module';
 import { CouponModule } from './app/coupon/coupon.module';
 import { ProfileModule } from './app/profile/profile.module';
+import { WishlistModule } from './app/wishlist/wishlist.module';
 import { AllExceptionsFilter } from './core/filters/all-exceptions.filter';
 import { appI18nValidationExceptionFilter } from './core/filters/i18n-validation.filter';
 import { nestI18nConfig } from './config/nest-i18n.config';
@@ -60,6 +61,7 @@ import { CorrelationIdMiddleware } from './core/middleware/correlation-id.middle
         ProfileModule,
         DashboardModule,
         CatalogI18nModule,
+        WishlistModule,
     ],
     providers: [
         {
