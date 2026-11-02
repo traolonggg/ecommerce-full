@@ -9,12 +9,74 @@
 
 | # | Tính năng | Độ ưu tiên | Ước lượng | Trạng thái |
 |---|---|---|---|---|
+| 0 | [Gộp Landing Page vào Frontend](#0-gộp-landing-page-vào-frontend) | 🔴 Cao | 1 ngày | ✅ Hoàn thành |
 | 1 | [Review / Rating sản phẩm](#1-review--rating-sản-phẩm) | 🔴 Cao | 2–3 ngày | ✅ Hoàn thành |
 | 2 | [Admin Panel UI](#2-admin-panel-ui) | 🔴 Cao | 5–7 ngày | ✅ Hoàn thành |
 | 3 | [Wishlist / Yêu thích](#3-wishlist--yêu-thích) | 🟡 Trung bình | 1–2 ngày | ✅ Hoàn thành |
 | 4 | [Real-time Notifications](#4-real-time-notifications-websocket) | 🟡 Trung bình | 2–3 ngày | ⬜ Chưa làm |
 | 5 | [Shipping / Vận chuyển](#5-shipping--vận-chuyển) | 🟡 Trung bình | 2–3 ngày | ⬜ Chưa làm |
 | 6 | [Tối ưu & Hoàn thiện](#6-tối-ưu--hoàn-thiện) | 🟢 Thấp | 1–2 ngày | ⬜ Chưa làm |
+
+---
+
+## 0. Gộp Landing Page vào Frontend
+
+> ✅ **Hoàn thành:** `ecommerce-landing-page-course` đã được gộp vào `ecommerce-frontend-course`. Thư mục landing cũ đã xoá.
+
+### Cấu trúc sau khi gộp
+
+```
+ecommerce-frontend-course/
+├── src/
+│   ├── app/
+│   │   ├── page.tsx                 — Trang chủ marketing (landing, trước đây redirect /product/catalog)
+│   │   ├── admin/                   — Admin panel
+│   │   ├── auth/                    — Đăng nhập / đăng ký (dùng chung)
+│   │   ├── product/                 — Catalog, detail, account, cart, payment, wishlist
+│   │   └── api/                     — Better Auth + proxy tới NestJS
+│   ├── components/
+│   │   ├── landing/                 — 15 component landing (header, hero, footer, ...)
+│   │   ├── account/                 — Account page đầy đủ (profile, address, orders, wishlist)
+│   │   ├── admin/, auth/, cart/, header/, payment/, product/, order-status/
+│   │   └── ui/                      — shadcn/ui + comet-card
+│   ├── hooks/                       — gồm use-current-user, use-mobile
+│   ├── lib/
+│   │   ├── api.ts                   — Landing data fetchers (featured, landing, categories, coupons)
+│   │   ├── auth-client.ts           — Better Auth client + authFetchJson
+│   │   ├── shop-url.ts              — Helper URL shop
+│   │   ├── mock-coupons.ts          — Fallback coupon data
+│   │   └── api/, auth/, cache/, locale/, product/
+│   └── types/                       — api.types, profile, auth.types
+├── messages/                        — i18n đã merge (vi, en, ja, ko)
+└── public/                          — ảnh landing, model 3D macbook.glb, icon
+```
+
+### Thay đổi hành vi cần biết
+
+- **`/`** giờ là **trang chủ landing** (trước đây redirect sang `/product/catalog`).
+- **`/account`** của landing đã bỏ; dùng **`/product/account`** của frontend (đầy đủ hơn, có wishlist).
+- Link trong header landing đã trỏ về `/product/account`.
+
+### Dependency thêm vào
+
+| Package | Dùng cho |
+|---|---|
+| `framer-motion` | Animation: hero, category, product grid, coupon, promo, popular |
+| `three`, `@react-three/fiber`, `@react-three/drei` | Model 3D MacBook ở hero (lazy-loaded) |
+| `@types/three` (dev) | Type cho three |
+
+### Cấu hình đã cập nhật
+
+- `next.config.ts`: thêm `better-auth`, `three` vào `serverExternalPackages`.
+- `src/lib/api.ts`: sửa import `@/lib/api-url` → `@/lib/api/api-url`.
+- `src/lib/utils.ts`: thêm `formatPriceVND`.
+- i18n messages: deep-merge từ landing, frontend thắng khi trùng key.
+- Xoá `export const revalidate = 60` ở trang chủ (không tương thích `cacheComponents: true`).
+
+### Đã kiểm chứng
+
+- `npx tsc --noEmit` → exit 0, không lỗi.
+- `npm run build` → thành công.
 
 ---
 
