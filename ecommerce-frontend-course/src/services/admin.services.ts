@@ -8,11 +8,21 @@ export interface DashboardSummary {
   newProducts: number;
 }
 
+interface DashboardSummaryResponse {
+  orderCount: number;
+  revenueTotal: number;
+  newProductsInPeriod: number;
+}
+
 export interface DayData {
   date: string;
   count?: number;
   revenue?: number;
   total?: number;
+}
+
+interface DashboardSeriesResponse<T> {
+  series: T[];
 }
 
 export interface OrderStatusBreakdown {
@@ -26,6 +36,15 @@ export interface TopProductItem {
   totalSold: number;
   totalRevenue: number;
   imageUrl?: string;
+}
+
+interface TopProductsResponse {
+  items: Array<{
+    productId: number;
+    productName: string;
+    quantity: number;
+    revenue: number;
+  }>;
 }
 
 export interface AdminUserQueryParams {
@@ -68,33 +87,66 @@ export interface CouponItem {
 export const adminService = {
   // --- Dashboard ---
   getSummary: async (from?: string, to?: string): Promise<DashboardSummary> => {
-    return axiosInstance.get<DashboardSummary>('/dashboard/summary', {
-      params: { from, to },
-    });
+    const response = await axiosInstance.get<DashboardSummaryResponse>(
+      '/dashboard/summary',
+      {
+        params: { from, to },
+      },
+    );
+    return {
+      totalOrders: response.orderCount,
+      totalRevenue: response.revenueTotal,
+      newUsers: 0,
+      newProducts: response.newProductsInPeriod,
+    };
   },
 
   getOrdersByDay: async (from?: string, to?: string): Promise<DayData[]> => {
-    return axiosInstance.get<DayData[]>('/dashboard/orders-by-day', {
+    const response = await axiosInstance.get<
+      DashboardSeriesResponse<{ date: string; orders: number }>
+    >('/dashboard/orders-by-day', {
       params: { from, to },
     });
+    return response.series.map((item) => ({
+      date: item.date,
+      count: item.orders,
+    }));
   },
 
   getRevenueByDay: async (from?: string, to?: string): Promise<DayData[]> => {
-    return axiosInstance.get<DayData[]>('/dashboard/revenue-by-day', {
+    const response = await axiosInstance.get<
+      DashboardSeriesResponse<{ date: string; revenue: number }>
+    >('/dashboard/revenue-by-day', {
       params: { from, to },
     });
+    return response.series;
   },
 
-  getOrderStatusBreakdown: async (from?: string, to?: string): Promise<OrderStatusBreakdown[]> => {
-    return axiosInstance.get<OrderStatusBreakdown[]>('/dashboard/order-status', {
+  getOrderStatusBreakdown: async (
+    from?: string,
+    to?: string,
+  ): Promise<OrderStatusBreakdown[]> => {
+    const response = await axiosInstance.get<{
+      breakdown: OrderStatusBreakdown[];
+    }>('/dashboard/order-status', {
       params: { from, to },
     });
+    return response.breakdown;
   },
 
   getTopProducts: async (limit = 5): Promise<TopProductItem[]> => {
-    return axiosInstance.get<TopProductItem[]>('/dashboard/top-products', {
+    const response = await axiosInstance.get<TopProductsResponse>(
+      '/dashboard/top-products',
+      {
       params: { limit },
-    });
+      },
+    );
+    return response.items.map((item) => ({
+      id: item.productId,
+      name: item.productName,
+      totalSold: item.quantity,
+      totalRevenue: item.revenue,
+    }));
   },
 
   // --- Users ---
@@ -143,4 +195,3 @@ export const adminService = {
     return axiosInstance.delete<{ success: boolean }>(`/coupons/${id}`);
   },
 };
-

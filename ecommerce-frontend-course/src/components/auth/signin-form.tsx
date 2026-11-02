@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo } from "react";
+import { useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -21,8 +22,13 @@ export function SignInForm({ className, ...props }: React.ComponentProps<"div">)
   const t = useTranslations("auth.signIn");
   const tToast = useTranslations("auth.toast");
   const tValidation = useTranslations("validation");
+  const searchParams = useSearchParams();
+  const redirectPath = searchParams.get("redirect");
 
-  const signInMutation = useSignIn({ success: tToast("signInSuccess"), error: tToast("signInFailed") });
+  const signInMutation = useSignIn(
+    { success: tToast("signInSuccess"), error: tToast("signInFailed") },
+    redirectPath?.startsWith("/") ? redirectPath : undefined,
+  );
   const { signInWithGoogle, isLoading: isGoogleLoading } = useGoogleSignIn({ error: tToast("googleInitError") });
 
   const signInSchema = useMemo(() => z.object({

@@ -59,7 +59,10 @@ export const useCurrentUser = (): { data: User | null; isLoading: boolean } => {
   return { data: user, isLoading };
 };
 
-export const useSignIn = (messages?: AuthToastMessages) => {
+export const useSignIn = (
+  messages?: AuthToastMessages,
+  redirectPath?: string,
+) => {
   const router = useRouter();
   const queryClient = useQueryClient();
 
@@ -73,7 +76,12 @@ export const useSignIn = (messages?: AuthToastMessages) => {
       });
 
       toast.success(messages?.success ?? 'Sign in successful!');
-      router.push('/product/catalog');
+      const destination =
+        redirectPath ||
+        (response.user.role === 'admin'
+          ? '/admin/dashboard'
+          : '/product/catalog');
+      router.push(destination);
     },
     onError: (error: unknown) => {
       const message = (error as { response?: { data?: { message?: string } } })?.response?.data?.message;
