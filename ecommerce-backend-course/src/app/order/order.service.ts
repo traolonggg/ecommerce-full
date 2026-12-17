@@ -956,7 +956,12 @@ export class OrderService {
         await this.orderRepository.update(orderId, updateData);
         return this.orderRepository.findOne({
             where: { id: orderId },
-            relations: ['items', 'items.product', 'items.variant', 'user'],
+            relations: [
+                'orderItems',
+                'orderItems.product',
+                'orderItems.variant',
+                'user',
+            ],
         }) as Promise<Order>;
     }
 

@@ -317,6 +317,9 @@ export interface Category {
   slug?: string;
   description?: string;
   isActive?: boolean;
+  parentId?: number | null;
+  displayOrder?: number;
+  imageUrl?: string | null;
 }
 
 export interface CreateOrderItemDto {
@@ -444,7 +447,7 @@ export interface WorkflowStep {
 }
 
 export interface OrderDetailedResponse {
-  order: Order;
+  order: Order & { id: number; status?: string; createdAt?: string };
   products: OrderItem[];
   payment?: Payment;
   workflow?: WorkflowStep[];

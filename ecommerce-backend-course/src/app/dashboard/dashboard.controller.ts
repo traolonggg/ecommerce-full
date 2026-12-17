@@ -103,4 +103,27 @@ export class DashboardController {
             query.limit,
         );
     }
+
+    @Get('settings')
+    @ApiOperation({
+        summary: 'Lấy cấu hình hệ thống (Admin only)',
+        operationId: 'dashboard_get_settings',
+    })
+    @RequireRoles(UserRole.ADMIN)
+    async getSettings() {
+        return this.dashboardService.getAllSettings();
+    }
+
+    @Get('settings/update')
+    @ApiOperation({
+        summary: 'Cập nhật cấu hình hệ thống (Admin only)',
+        operationId: 'dashboard_update_setting',
+    })
+    @RequireRoles(UserRole.ADMIN)
+    async updateSetting(
+        @Query('key') key: string,
+        @Query('value') value: string,
+    ) {
+        return this.dashboardService.updateSetting(key, value);
+    }
 }

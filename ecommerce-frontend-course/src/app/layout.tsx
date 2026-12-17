@@ -5,6 +5,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import QueryProvider from "@/providers/query-provider";
 import { LocaleDocumentLang } from "@/components/locale-document-lang";
+import { ChatbotWidget } from "@/components/chatbot/chatbot-widget";
 import { Toaster } from "sonner";
 import "./globals.css";
 
@@ -37,6 +38,7 @@ async function RootLayoutIntl({
       <LocaleDocumentLang />
       <QueryProvider>
         {children}
+        <ChatbotWidget />
         <Toaster position="bottom-right" richColors />
       </QueryProvider>
     </NextIntlClientProvider>

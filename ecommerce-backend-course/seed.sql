@@ -121,7 +121,52 @@ INSERT INTO products (category_id, name, slug, short_description, description, p
 (7, 'Ugreen Nexode 100W Hub', 'ugreen-nexode-100w-hub',
  'Hub USB-C đa năng 100W pass-through',
  'Nexode 100W với 4K HDMI, 3x USB-A, 2x USB-C, SD/TF card reader. 100W PD pass-through.',
- 1290000, 1690000, 120, 'UGREEN-NEX100-001', true, false, false, 0.15)
+ 1290000, 1690000, 120, 'UGREEN-NEX100-001', true, false, false, 0.15),
+
+-- SẢN PHẨM MỚI BỔ SUNG ĐỂ TEST
+-- LAPTOP MỚI
+(1, 'MacBook Pro 16 M3 Max', 'macbook-pro-16-m3-max',
+ 'Hiệu năng đỉnh cao đồ họa chuyên nghiệp và dựng phim 8K',
+ 'MacBook Pro 16 inch Apple M3 Max 16-core CPU, 40-core GPU, RAM 48GB Unified, SSD 1TB. Màn hình Liquid Retina XDR 120Hz ProMotion đỉnh cao.',
+ 99990000, 105990000, 15, 'MBP-16-M3MAX-001', true, true, false, 2.16),
+
+(1, 'ASUS Zenbook 14 OLED', 'asus-zenbook-14-oled',
+ 'Laptop văn phòng mỏng nhẹ cao cấp màn hình Lumina OLED',
+ 'Zenbook 14 OLED UX3405 trang bị Intel Core Ultra 7 155H tích hợp NPU AI, RAM 16GB LPDDR5X, SSD 1TB, màn hình 3K OLED 120Hz, trọng lượng 1.2kg.',
+ 29990000, 32990000, 40, 'ASUS-ZEN14-001', true, false, false, 1.2),
+
+-- ĐIỆN THOẠI MỚI
+(2, 'Google Pixel 8 Pro', 'google-pixel-8-pro',
+ 'Đỉnh cao nhiếp ảnh điện toán AI với chip Google Tensor G3',
+ 'Pixel 8 Pro trang bị màn hình Super Actua OLED 6.7 inch 120Hz, camera zoom quang 5x, tính năng chỉnh ảnh AI Magic Editor, Best Take.',
+ 21490000, 24990000, 35, 'PIXEL-8PRO-001', true, true, false, 0.213),
+
+(2, 'iPhone 15 Plus 128GB', 'iphone-15-plus-128gb',
+ 'Màn hình lớn 6.7 inch, thời lượng pin trâu nhất dòng iPhone 15',
+ 'iPhone 15 Plus với Dynamic Island, camera 48MP sắc nét, chip A16 Bionic, cổng sạc USB-C và thời lượng xem video liên tục lên đến 26 giờ.',
+ 22490000, 25990000, 50, 'IP15PLUS-128-001', true, false, false, 0.201),
+
+-- TAI NGHE MỚI
+(3, 'Sony WF-1000XM5', 'sony-wf-1000xm5',
+ 'Tai nghe True Wireless chống ồn đỉnh cao nhỏ gọn nhất',
+ 'WF-1000XM5 tích hợp 2 chip xử lý chống ồn V2 và QN2e, driver Dynamic X 8.4mm, hỗ trợ LDAC Hi-Res Audio, micro thu âm đàm thoại AI chống gió.',
+ 5990000, 6990000, 80, 'SONY-WF1000XM5-001', true, true, false, 0.059),
+
+(3, 'Marshall Major IV', 'marshall-major-iv',
+ 'Tai nghe chụp tai phong cách rock cổ điển, pin trâu 80 giờ',
+ 'Major IV mang chất âm Marshall bùng nổ, thời lượng pin lên đến 80 giờ chơi nhạc liên tục, sạc nhanh không dây, thiết kế gập gọn tiện lợi.',
+ 3690000, 4290000, 65, 'MARSHALL-M4-001', true, false, false, 0.165),
+
+-- BÀN PHÍM & CHUỘT MỚI
+(5, 'Keychron V1 Max', 'keychron-v1-max',
+ 'Bàn phím cơ Custom không dây 75% núm xoay đa năng',
+ 'Keychron V1 Max hỗ trợ 3 chế độ kết nối (2.4GHz / Bluetooth 5.1 / Type-C), gasket mount êm ái, switch Gateron Jupiter, tương thích Mac & Windows.',
+ 2390000, 2790000, 45, 'KEYCH-V1M-001', true, true, false, 0.95),
+
+(6, 'Razer Viper V3 Pro', 'razer-viper-v3-pro',
+ 'Chuột gaming Esports siêu nhẹ 54g cảm biến Focus Pro 35K Gen-2',
+ 'Viper V3 Pro polling rate thực 8000Hz không dây, switch quang học Gen-3 không double click, thời lượng pin 95 giờ liên tục cho game thủ chuyên nghiệp.',
+ 3990000, 4490000, 30, 'RAZER-V3PRO-001', true, true, false, 0.054)
 
 ON CONFLICT (slug) DO NOTHING;
 
@@ -197,12 +242,12 @@ WHERE l.code = 'en'
 ON CONFLICT (category_id, locale_id) DO NOTHING;
 
 -- 8. REVIEWS (Đánh giá sản phẩm mẫu)
--- Lưu ý: user_id tham chiếu đến user.id (text), order_id tham chiếu đến orders.id
+-- Lưu ý: user_id tham chiếu đến user.uuid (uuid), order_id tham chiếu đến orders.id
 -- Seed reviews giả định đã có user và order. Chạy sau khi seed users và orders.
 INSERT INTO reviews (product_id, user_id, order_id, rating, comment, is_verified_purchase, is_approved)
 SELECT
     p.id,
-    u.id,
+    u.uuid,
     NULL,
     v.rating,
     v.comment,
@@ -214,10 +259,13 @@ FROM (VALUES
     ('iphone-15-pro-max',     5, 'Camera chụp ảnh cực đẹp, chip A17 Pro mạnh mẽ. Hài lòng với sản phẩm này.'),
     ('iphone-15-pro-max',     4, 'Điện thoại đẹp, nhưng pin hơi yếu hơn mong đợi. Nhìn chung vẫn rất tốt.'),
     ('sony-wh-1000xm5',       5, 'Chống ồn ANC tốt nhất phân khúc. Âm thanh trầm ấm, đeo thoải mái cả ngày.'),
-    ('asus-rog-zephyrus-g14', 4, 'Máy gaming nhỏ gọn, chơi game mượt. Tản nhiệt hơi ồn khi full load.')
+    ('asus-rog-zephyrus-g14', 4, 'Máy gaming nhỏ gọn, chơi game mượt. Tản nhiệt hơi ồn khi full load.'),
+    ('google-pixel-8-pro',    5, 'Chụp ảnh ban đêm và tính năng AI xóa vật thể cực đỉnh. Trải nghiệm Android gốc mượt mà.'),
+    ('marshall-major-iv',     5, 'Pin dùng cả tháng mới phải sạc lại. Âm bass lực, nghe rock acoustic rất đã tai.'),
+    ('keychron-v1-max',       5, 'Gõ phím rất êm, switch đầm tay không cần mod lại. Kết nối không dây rất nhạy.')
 ) AS v(product_slug, rating, comment)
 JOIN products p ON p.slug = v.product_slug
-CROSS JOIN (SELECT id FROM "user" LIMIT 1) u
+CROSS JOIN (SELECT uuid FROM "user" LIMIT 1) u
 ON CONFLICT DO NOTHING;
 
 -- 9. WISHLISTS (Danh sách yêu thích mẫu)

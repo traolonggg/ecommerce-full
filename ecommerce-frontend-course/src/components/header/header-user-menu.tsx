@@ -78,15 +78,6 @@ export function UserMenu({ user, loading, isSigningOut = false, onSignOut, signI
             <span className="w-1.5 h-1.5 bg-primary/60 rounded-full" />
           </Link>
         </DropdownMenuItem>
-        <DropdownMenuItem
-          asChild
-          className="rounded-xl focus:bg-primary/5 focus:text-primary transition-all duration-150 ease-out cursor-pointer"
-        >
-          <Link href="/product/wishlist" className="w-full flex items-center justify-between font-semibold">
-            <span>Sản phẩm yêu thích</span>
-            <span className="text-rose-500 text-xs">♥</span>
-          </Link>
-        </DropdownMenuItem>
         {user.role === 'admin' && (
           <DropdownMenuItem
             asChild

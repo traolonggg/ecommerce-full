@@ -497,5 +497,29 @@
     "signInWithGoogle": "Sign in with Google",
     "claimOrderSuccess": "Your order is now linked to your account.",
     "claimOrderError": "Could not link the order. Please try again or contact support."
+  },
+  "chatbot": {
+    "title": "Mtiktech Assistant",
+    "subtitle": "Product advice & 24/7 support",
+    "online": "Online",
+    "aiBadge": "AI",
+    "openLabel": "Open chat assistant",
+    "closeLabel": "Close chat assistant",
+    "resetLabel": "Reset conversation",
+    "welcome": "Hello! I'm **Mtiktech** shopping assistant. Ask me about tech products, active promo codes, PayOS payments, or your orders.",
+    "placeholder": "Ask anything (e.g. Laptops under 30M...)",
+    "send": "Send",
+    "thinking": "Searching...",
+    "errorReply": "Sorry, there was a temporary connection issue. Please try again shortly.",
+    "viewProduct": "View details",
+    "inStock": "In stock",
+    "outOfStock": "Out of stock",
+    "copyCode": "Copy",
+    "copiedCode": "Copied code {code}",
+    "minOrder": "Min order {amount}",
+    "discountOff": "{value} off",
+    "orderStatus": "Status",
+    "paymentStatus": "Payment",
+    "viewOrders": "View orders"
   }
 }

@@ -497,5 +497,29 @@
     "signInWithGoogle": "Đăng nhập bằng Google",
     "claimOrderSuccess": "Đã liên kết đơn hàng với tài khoản của bạn.",
     "claimOrderError": "Không thể liên kết đơn hàng. Vui lòng thử lại hoặc liên hệ hỗ trợ."
+  },
+  "chatbot": {
+    "title": "Trợ lý Mtiktech",
+    "subtitle": "Tư vấn sản phẩm & hỗ trợ 24/7",
+    "online": "Trực tuyến",
+    "aiBadge": "AI",
+    "openLabel": "Mở trợ lý chat",
+    "closeLabel": "Đóng trợ lý chat",
+    "resetLabel": "Làm mới hội thoại",
+    "welcome": "Xin chào! Tôi là trợ lý mua sắm của **Mtiktech**. Bạn cần tìm sản phẩm công nghệ, xem mã giảm giá, hỏi về thanh toán PayOS hay kiểm tra đơn hàng?",
+    "placeholder": "Nhập câu hỏi (vd: Laptop dưới 30 triệu...)",
+    "send": "Gửi",
+    "thinking": "Đang tìm thông tin...",
+    "errorReply": "Xin lỗi, kết nối tạm thời gián đoạn. Vui lòng thử lại sau ít phút.",
+    "viewProduct": "Xem chi tiết",
+    "inStock": "Còn hàng",
+    "outOfStock": "Hết hàng",
+    "copyCode": "Sao chép",
+    "copiedCode": "Đã sao chép mã {code}",
+    "minOrder": "Đơn tối thiểu {amount}",
+    "discountOff": "Giảm {value}",
+    "orderStatus": "Trạng thái",
+    "paymentStatus": "Thanh toán",
+    "viewOrders": "Xem đơn hàng"
   }
 }

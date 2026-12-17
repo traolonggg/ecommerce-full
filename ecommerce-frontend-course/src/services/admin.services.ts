@@ -1,5 +1,5 @@
 import axiosInstance from '@/lib/api/axios';
-import type { User, Product } from '@/types/api.types';
+import type { User, OrderDetailedResponse } from '@/types/api.types';
 
 export interface DashboardSummary {
   totalOrders: number;
@@ -167,8 +167,8 @@ export const adminService = {
     return axiosInstance.get<PaginatedResponse<any>>('/orders/page', { params });
   },
 
-  getOrderDetail: async (id: number): Promise<any> => {
-    return axiosInstance.get<any>(`/orders/${id}/detailed`);
+  getOrderDetail: async (id: number): Promise<OrderDetailedResponse> => {
+    return axiosInstance.get<OrderDetailedResponse>(`/orders/${id}/detailed`);
   },
 
   updateOrderStatus: async (
@@ -179,7 +179,12 @@ export const adminService = {
   },
 
   // --- Coupons ---
-  getCoupons: async (params?: { pageNumber?: number; pageSize?: number }): Promise<PaginatedResponse<CouponItem>> => {
+  getCoupons: async (params?: {
+    pageNumber?: number;
+    pageSize?: number;
+    code?: string;
+    isActive?: boolean;
+  }): Promise<PaginatedResponse<CouponItem>> => {
     return axiosInstance.get<PaginatedResponse<CouponItem>>('/coupons/page', { params });
   },
 

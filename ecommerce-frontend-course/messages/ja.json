@@ -497,5 +497,29 @@
     "signInWithGoogle": "Googleでログイン",
     "claimOrderSuccess": "注文がアカウントに紐づけられました。",
     "claimOrderError": "注文を紐づけできません。再試行するかサポートにお問い合わせください。"
+  },
+  "chatbot": {
+    "title": "Mtiktech アシスタント",
+    "subtitle": "商品案内・24時間サポート",
+    "online": "オンライン",
+    "aiBadge": "AI",
+    "openLabel": "チャットを開く",
+    "closeLabel": "チャットを閉じる",
+    "resetLabel": "会話をリセット",
+    "welcome": "こんにちは！**Mtiktech** ショッピングアシスタントです。商品検索、クーポン、PayOS決済、注文状況についてお気軽にお尋ねください。",
+    "placeholder": "質問を入力してください...",
+    "send": "送信",
+    "thinking": "検索中...",
+    "errorReply": "申し訳ありません。一時的な通信エラーが発生しました。もう一度お試しください。",
+    "viewProduct": "詳細を見る",
+    "inStock": "在庫あり",
+    "outOfStock": "在庫切れ",
+    "copyCode": "コピー",
+    "copiedCode": "コード {code} をコピーしました",
+    "minOrder": "最低注文額 {amount}",
+    "discountOff": "{value} OFF",
+    "orderStatus": "ステータス",
+    "paymentStatus": "支払い",
+    "viewOrders": "注文を見る"
   }
 }

@@ -77,9 +77,9 @@ export function Header() {
 
           <div className="hidden items-center justify-end gap-2.5 lg:flex lg:flex-1">
             <SearchBar shopUrl={shopUrl} onSearch={onSearch} searchQueryFromUrl={searchQueryFromUrl} />
-            <button type="button" className="header-icon-btn" aria-label="Wishlist">
+            <Link href="/product/favorites" className="header-icon-btn" aria-label="Wishlist">
               <Heart className="h-[18px] w-[18px] transition-transform duration-150 ease-out hover:scale-110" />
-            </button>
+            </Link>
             <CartButton href={cartHref} active={isCartActive} count={cartItemCount} />
             <div className="mx-1 h-5 w-px bg-border" />
             <LanguageSwitcher className="header-icon-btn !text-foreground hover:!bg-primary/5 hover:!text-primary [&>button]:h-full [&>button]:w-full [&>button]:cursor-pointer [&>button]:border-0 [&>button]:shadow-none" />

@@ -50,6 +50,8 @@ export const envSchema = z.object({
     SUPABASE_URL: z.url().optional(),
     SUPABASE_ANON_KEY: z.string().optional(),
     SUPABASE_BUCKET_NAME: z.string().optional(),
+    SUPABASE_STORAGE_PUBLIC_URL: z.string().optional(),
+    SUPABASE_DEFAULT_IMAGE_PATH: z.string().optional(),
 
     // PayOS
     PAYOS_CLIENT_ID: z.string().optional(),
@@ -60,6 +62,10 @@ export const envSchema = z.object({
 
     // Guest pool
     GUEST_POOL_USER_ID: z.string().optional(),
+
+    // Chatbot AI (optional Gemini integration)
+    GEMINI_API_KEY: z.string().optional(),
+    GEMINI_MODEL: z.string().optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;

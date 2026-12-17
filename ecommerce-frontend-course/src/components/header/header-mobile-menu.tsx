@@ -99,9 +99,9 @@ export function MobileMenu({
 
         <div className="flex items-center gap-3">
           <LanguageSwitcher className="header-icon-btn !text-foreground hover:!bg-primary/5 hover:!text-primary [&>button]:h-full [&>button]:w-full [&>button]:cursor-pointer [&>button]:border-0 [&>button]:shadow-none" />
-          <button type="button" className="header-icon-btn" aria-label="Wishlist">
+          <Link href="/product/favorites" className="header-icon-btn" aria-label="Wishlist" onClick={onClose}>
             <Heart className="w-[18px] h-[18px]" />
-          </button>
+          </Link>
 
           {loading ? (
             <div className="flex-1 h-10 rounded-full bg-secondary/50 animate-pulse" />

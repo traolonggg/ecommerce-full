@@ -22,6 +22,7 @@ const NAV_ITEMS = [
   { href: '/admin/users', label: 'Người dùng', icon: Users },
   { href: '/admin/coupons', label: 'Mã giảm giá', icon: TicketPercent },
   { href: '/admin/reviews', label: 'Đánh giá', icon: Star },
+  { href: '/admin/settings', label: 'Cài đặt hệ thống', icon: ShieldCheck },
 ];
 
 export function AdminSidebar() {

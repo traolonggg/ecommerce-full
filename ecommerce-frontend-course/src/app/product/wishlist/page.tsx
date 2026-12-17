@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { Heart, ShoppingBag, Trash2, ArrowLeft, Loader2 } from 'lucide-react';
+import { Heart, Trash2, Loader2 } from 'lucide-react';
 import { useWishlist } from '@/hooks/use-wishlist';
 import { useAuthSession } from '@/hooks/use-auth';
 import { Button } from '@/components/ui/button';
@@ -44,41 +44,18 @@ export default function WishlistPage() {
   }
 
   return (
-    <div className="container mx-auto px-4 lg:px-8 py-8 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-6">
-        <div>
-          <div className="flex items-center gap-2 mb-2">
-            <Link
-              href="/product/catalog"
-              className="text-sm text-muted-foreground hover:text-foreground flex items-center gap-1"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" /> Tiếp tục mua sắm
-            </Link>
-          </div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground flex items-center gap-3">
-            Sản phẩm yêu thích
-            <span className="text-base font-normal text-muted-foreground">
-              ({wishlist.length} sản phẩm)
-            </span>
-          </h1>
-        </div>
-      </div>
+    <div className="container mx-auto max-w-5xl px-4 lg:px-8 py-6">
+      <h1 className="text-2xl font-bold tracking-tight text-foreground">
+        Sản phẩm yêu thích
+      </h1>
 
       {wishlist.length === 0 ? (
-        <div className="min-h-[40vh] flex flex-col items-center justify-center text-center p-8 space-y-4 border border-dashed rounded-2xl">
-          <div className="h-16 w-16 rounded-full bg-muted flex items-center justify-center text-muted-foreground">
-            <Heart className="h-8 w-8" />
-          </div>
-          <div className="space-y-1">
-            <h3 className="font-semibold text-lg">Chưa có sản phẩm yêu thích nào</h3>
-            <p className="text-sm text-muted-foreground max-w-sm">
-              Hãy nhấn vào biểu tượng trái tim ở các sản phẩm bạn yêu thích để lưu lại và theo dõi giá bất cứ lúc nào.
-            </p>
-          </div>
-          <Button asChild className="gap-2">
-            <Link href="/product/catalog">
-              <ShoppingBag className="h-4 w-4" /> Khám phá sản phẩm
-            </Link>
+        <div className="min-h-[65vh] flex flex-col items-center pt-16 text-center gap-4">
+          <p className="text-muted-foreground">
+            Bạn chưa có sản phẩm yêu thích nào.
+          </p>
+          <Button variant="outline" asChild>
+            <Link href="/product/catalog">Khám phá sản phẩm</Link>
           </Button>
         </div>
       ) : (
@@ -154,4 +131,3 @@ export default function WishlistPage() {
     </div>
   );
 }
-

@@ -409,5 +409,29 @@
     "addressSaved": "Adresse gespeichert",
     "addressDeleted": "Adresse entfernt",
     "fillRequired": "Bitte füllen Sie alle Pflichtfelder aus."
+  },
+  "chatbot": {
+    "title": "Mtiktech Assistent",
+    "subtitle": "Produktberatung & 24/7 Support",
+    "online": "Online",
+    "aiBadge": "AI",
+    "openLabel": "Chat öffnen",
+    "closeLabel": "Chat schließen",
+    "resetLabel": "Chat zurücksetzen",
+    "welcome": "Hallo! Ich bin der **Mtiktech** Einkaufsassistent. Fragen Sie mich nach Produkten, Gutscheinen, PayOS-Zahlungen oder Ihren Bestellungen.",
+    "placeholder": "Frage eingeben...",
+    "send": "Senden",
+    "thinking": "Suche läuft...",
+    "errorReply": "Entschuldigung, es ist ein Verbindungsfehler aufgetreten. Bitte versuchen Sie es erneut.",
+    "viewProduct": "Details ansehen",
+    "inStock": "Auf Lager",
+    "outOfStock": "Nicht vorrätig",
+    "copyCode": "Kopieren",
+    "copiedCode": "Code {code} kopiert",
+    "minOrder": "Mindestbestellwert {amount}",
+    "discountOff": "{value} Rabatt",
+    "orderStatus": "Status",
+    "paymentStatus": "Zahlung",
+    "viewOrders": "Bestellungen"
   }
 }

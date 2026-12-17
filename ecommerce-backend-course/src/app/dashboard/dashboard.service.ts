@@ -6,6 +6,7 @@ import { Order } from '../order/entities/order.entity';
 import { OrderItem } from '../order/entities/order-item.entity';
 import { Product } from '../product/entities/product.entity';
 import { OrderStatus, PaymentStatus } from '../../shared/types/enums';
+import { Setting } from './entities/setting.entity';
 
 type DateBounds = { from: Date; to: Date };
 
@@ -18,7 +19,23 @@ export class DashboardService {
         private readonly orderItemRepository: Repository<OrderItem>,
         @InjectRepository(Product)
         private readonly productRepository: Repository<Product>,
+        @InjectRepository(Setting)
+        private readonly settingRepository: Repository<Setting>,
     ) {}
+
+    async getAllSettings(): Promise<Setting[]> {
+        return this.settingRepository.find({ order: { key: 'ASC' } });
+    }
+
+    async updateSetting(key: string, value: string): Promise<Setting> {
+        let setting = await this.settingRepository.findOne({ where: { key } });
+        if (!setting) {
+            setting = this.settingRepository.create({ key, value });
+        } else {
+            setting.value = value;
+        }
+        return this.settingRepository.save(setting);
+    }
 
     private resolveBounds(fromStr?: string, toStr?: string): DateBounds {
         const toInput = toStr ? new Date(toStr) : new Date();

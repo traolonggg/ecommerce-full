@@ -497,5 +497,29 @@
     "signInWithGoogle": "Google로 로그인",
     "claimOrderSuccess": "주문이 계정에 연결되었습니다.",
     "claimOrderError": "주문을 연결할 수 없습니다. 다시 시도하거나 고객 지원에 문의하세요."
+  },
+  "chatbot": {
+    "title": "Mtiktech 어시스턴트",
+    "subtitle": "상품 상담 및 24시간 지원",
+    "online": "온라인",
+    "aiBadge": "AI",
+    "openLabel": "채팅 열기",
+    "closeLabel": "채팅 닫기",
+    "resetLabel": "대화 초기화",
+    "welcome": "안녕하세요! **Mtiktech** 쇼핑 어시스턴트입니다. 상품 검색, 할인 쿠폰, PayOS 결제, 주문 조회에 대해 무엇이든 물어보세요.",
+    "placeholder": "질문을 입력하세요...",
+    "send": "전송",
+    "thinking": "검색 중...",
+    "errorReply": "죄송합니다. 일시적인 연결 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.",
+    "viewProduct": "상세 보기",
+    "inStock": "재고 있음",
+    "outOfStock": "품절",
+    "copyCode": "복사",
+    "copiedCode": "코드 {code} 복사됨",
+    "minOrder": "최소 주문 {amount}",
+    "discountOff": "{value} 할인",
+    "orderStatus": "상태",
+    "paymentStatus": "결제",
+    "viewOrders": "주문 보기"
   }
 }

@@ -22,6 +22,7 @@ import { appI18nValidationExceptionFilter } from './core/filters/i18n-validation
 import { nestI18nConfig } from './config/nest-i18n.config';
 import { DashboardModule } from './app/dashboard/dashboard.module';
 import { I18nModule as CatalogI18nModule } from './app/i18n/i18n.module';
+import { ChatbotModule } from './app/chatbot/chatbot.module';
 import { validateEnv } from './config/env.validation';
 import { allConfigs } from './config/configuration';
 import { AppThrottlerModule } from './config/throttler/throttler.module';
@@ -62,6 +63,7 @@ import { CorrelationIdMiddleware } from './core/middleware/correlation-id.middle
         DashboardModule,
         CatalogI18nModule,
         WishlistModule,
+        ChatbotModule,
     ],
     providers: [
         {

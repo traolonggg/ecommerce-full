@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Search, Trash2, Shield, User as UserIcon, Loader2 } from 'lucide-react';
+import { Search, Trash2, Shield, User as UserIcon, Loader2, Eye, Calendar, Mail, Phone } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { adminService } from '@/services/admin.services';
@@ -12,11 +12,18 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 
 export default function AdminUsersPage() {
   const queryClient = useQueryClient();
   const [searchTerm, setSearchTerm] = useState('');
   const [page, setPage] = useState(1);
+  const [selectedUser, setSelectedUser] = useState<User | null>(null);
 
   const { data, isLoading } = useQuery({
     queryKey: ['admin', 'users', page, searchTerm],
@@ -31,8 +38,11 @@ export default function AdminUsersPage() {
   const updateRoleMutation = useMutation({
     mutationFn: ({ id, role }: { id: string; role: string }) =>
       adminService.updateUserRole(id, role),
-    onSuccess: () => {
+    onSuccess: (updated) => {
       toast.success('Đã cập nhật vai trò người dùng');
+      if (selectedUser && selectedUser.id === updated.id) {
+        setSelectedUser(updated);
+      }
       queryClient.invalidateQueries({ queryKey: ['admin', 'users'] });
     },
     onError: (err: any) => {
@@ -44,6 +54,7 @@ export default function AdminUsersPage() {
     mutationFn: (id: string) => adminService.deleteUser(id),
     onSuccess: () => {
       toast.success('Đã xoá người dùng');
+      setSelectedUser(null);
       queryClient.invalidateQueries({ queryKey: ['admin', 'users'] });
     },
     onError: (err: any) => {
@@ -138,6 +149,15 @@ export default function AdminUsersPage() {
                       <td className="px-4 py-3 text-right">
                         <div className="flex items-center justify-end gap-2">
                           <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 text-muted-foreground hover:text-foreground"
+                            title="Xem chi tiết người dùng"
+                            onClick={() => setSelectedUser(u)}
+                          >
+                            <Eye className="h-4 w-4" />
+                          </Button>
+                          <Button
                             variant="outline"
                             size="sm"
                             className="h-8 text-xs"
@@ -206,7 +226,100 @@ export default function AdminUsersPage() {
           )}
         </CardContent>
       </Card>
+
+      {/* Modal chi tiết người dùng */}
+      <Dialog open={selectedUser !== null} onOpenChange={(open) => !open && setSelectedUser(null)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Chi tiết người dùng</DialogTitle>
+          </DialogHeader>
+          {selectedUser && (
+            <div className="space-y-4 pt-2">
+              <div className="flex items-center gap-4 p-4 rounded-xl bg-muted/40 border border-border">
+                <Avatar className="h-14 w-14">
+                  <AvatarImage src={selectedUser.image || undefined} />
+                  <AvatarFallback className="text-lg">
+                    {(selectedUser.name || 'U').charAt(0).toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+                <div>
+                  <h3 className="text-base font-bold text-foreground">{selectedUser.name}</h3>
+                  <div className="flex items-center gap-2 mt-1">
+                    {selectedUser.role === 'admin' ? (
+                      <Badge className="bg-primary/10 text-primary border-primary/20 gap-1 text-xs">
+                        <Shield className="h-3 w-3" /> Admin
+                      </Badge>
+                    ) : (
+                      <Badge variant="secondary" className="gap-1 text-xs">
+                        <UserIcon className="h-3 w-3" /> Customer
+                      </Badge>
+                    )}
+                    {selectedUser.emailVerified && (
+                      <Badge variant="outline" className="text-emerald-600 bg-emerald-50 dark:bg-emerald-950/30 text-[10px]">
+                        Đã xác minh email
+                      </Badge>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-2.5 text-sm">
+                <div className="flex items-center justify-between p-2 rounded-lg bg-card border border-border">
+                  <span className="text-muted-foreground flex items-center gap-2">
+                    <Mail className="h-4 w-4" /> Email:
+                  </span>
+                  <span className="font-medium text-foreground">{selectedUser.email}</span>
+                </div>
+                <div className="flex items-center justify-between p-2 rounded-lg bg-card border border-border">
+                  <span className="text-muted-foreground flex items-center gap-2">
+                    <Phone className="h-4 w-4" /> Số điện thoại:
+                  </span>
+                  <span className="font-medium text-foreground">{selectedUser.phone || 'Chưa cập nhật'}</span>
+                </div>
+                <div className="flex items-center justify-between p-2 rounded-lg bg-card border border-border">
+                  <span className="text-muted-foreground flex items-center gap-2">
+                    <Calendar className="h-4 w-4" /> Ngày đăng ký:
+                  </span>
+                  <span className="font-medium text-foreground">
+                    {selectedUser.createdAt
+                      ? new Date(selectedUser.createdAt).toLocaleDateString('vi-VN', {
+                          year: 'numeric',
+                          month: 'long',
+                          day: 'numeric',
+                        })
+                      : '—'}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between p-2 rounded-lg bg-card border border-border">
+                  <span className="text-muted-foreground">Mã ID:</span>
+                  <span className="font-mono text-xs text-muted-foreground truncate max-w-[200px]">
+                    {selectedUser.id}
+                  </span>
+                </div>
+              </div>
+
+              <div className="pt-2 flex justify-end gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    const nextRole = selectedUser.role === 'admin' ? 'customer' : 'admin';
+                    if (confirm(`Đổi vai trò thành ${nextRole}?`)) {
+                      updateRoleMutation.mutate({ id: selectedUser.id, role: nextRole });
+                    }
+                  }}
+                  disabled={updateRoleMutation.isPending}
+                >
+                  {selectedUser.role === 'admin' ? 'Hạ xuống Customer' : 'Nâng lên Admin'}
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => setSelectedUser(null)}>
+                  Đóng
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
-
