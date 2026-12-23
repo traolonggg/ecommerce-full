@@ -24,12 +24,8 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
                     };
                 }
 
-                // Bonsai/OpenSearch compatibility: disable ES8 content-type header
-                config.headers = {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json',
-                };
-                config.camelCase = false;
+                // Bonsai/OpenSearch compatibility: disable ES8 vendor content-type header
+                config.compatibilityMode = false;
                 return config;
             },
             inject: [ConfigService],
