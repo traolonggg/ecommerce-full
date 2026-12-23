@@ -1,4 +1,7 @@
 import Link from "next/link";
+
+export const dynamic = 'force-dynamic';
+
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 import { getTranslations } from "next-intl/server";
 import { ProductDetail, ProductStaticContent } from "@/components/product/detail";
