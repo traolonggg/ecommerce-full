@@ -31,17 +31,20 @@ export const useAuthSession = () => {
   return useQuery<AuthSession>({
     queryKey: ['auth', 'session'],
     queryFn: async () => {
-      const res = (await axiosInstance.get('/auth/me')) as AuthMeResponse;
+      // Gọi trực tiếp Better Auth session endpoint (không qua NestJS proxy)
+      const client = getAuthClient();
+      const { data: session } = await client.getSession();
 
-      if (!res.success || !res.authenticated || !res.user) {
+      if (!session?.user) {
         return { user: null, isGuest: false, isAuthenticated: false };
       }
 
+      const u = session.user as unknown as User;
       const isGuest =
-        res.user.role === GUEST_USER_ROLE ||
-        (typeof res.user.email === 'string' && res.user.email.endsWith('@temp.local'));
+        u.role === GUEST_USER_ROLE ||
+        (typeof u.email === 'string' && u.email.endsWith('@temp.local'));
 
-      return { user: res.user, isGuest, isAuthenticated: true };
+      return { user: u, isGuest, isAuthenticated: true };
     },
     staleTime: 5 * 60 * 1000,
   });

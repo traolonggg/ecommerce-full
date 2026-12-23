@@ -12,11 +12,13 @@ export const envSchema = z.object({
     DB_USERNAME: z.string().min(1).default('postgres'),
     DB_PASSWORD: z.string().min(1).default('password'),
     DB_NAME: z.string().min(1).default('ecommerce'),
+    DB_SSL: z.string().optional(),
+    DB_SYNCHRONIZE: z.string().optional(),
 
-    // Redis
+    // Redis (Required for distributed locking and token blacklist)
     REDIS_URL: z.string().optional(),
-    REDIS_HOST: z.string().optional(),
-    REDIS_PORT: z.coerce.number().optional(),
+    REDIS_HOST: z.string().default('localhost'),
+    REDIS_PORT: z.coerce.number().default(6379),
     REDIS_PASSWORD: z.string().optional(),
 
     // Throttler
@@ -40,6 +42,7 @@ export const envSchema = z.object({
     SMTP_USER: z.string().optional(),
     SMTP_PASS: z.string().optional(),
     SMTP_FROM: z.string().optional(),
+    ALLOW_PERSONAL_EMAIL_PROVIDER: z.string().optional(),
 
     // Elasticsearch
     ELASTICSEARCH_NODE: z.string().optional(),
@@ -49,6 +52,9 @@ export const envSchema = z.object({
     // Supabase
     SUPABASE_URL: z.url().optional(),
     SUPABASE_ANON_KEY: z.string().optional(),
+    // Secret/service-role key — server-only, bypasses storage RLS for
+    // upload/delete. Never expose this to the frontend.
+    SUPABASE_SERVICE_ROLE_KEY: z.string().optional(),
     SUPABASE_BUCKET_NAME: z.string().optional(),
     SUPABASE_STORAGE_PUBLIC_URL: z.string().optional(),
     SUPABASE_DEFAULT_IMAGE_PATH: z.string().optional(),

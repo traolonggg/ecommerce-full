@@ -32,6 +32,9 @@ export class ProductImage {
     @Column({ name: 'is_primary', default: false })
     isPrimary: boolean;
 
+    @Column({ name: 'idempotency_key', type: 'text', nullable: true })
+    idempotencyKey: string | null;
+
     @CreateDateColumn({ name: 'created_at' })
     createdAt: Date;
 

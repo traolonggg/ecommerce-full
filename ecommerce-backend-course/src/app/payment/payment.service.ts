@@ -1,11 +1,11 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, ConflictException } from '@nestjs/common';
 import {
     apiBadRequest,
     apiForbidden,
     apiNotFound,
 } from '../../shared/helpers/api-i18n';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, In } from 'typeorm';
+import { Repository, In, DataSource } from 'typeorm';
 import { Payment, PaymentStatusEnum } from '../payment/entities/payment.entity';
 import { Order } from '../order/entities/order.entity';
 import { Product } from '../product/entities/product.entity';
@@ -18,6 +18,7 @@ import { CreatePaymentDto } from './dto/create-payment.dto';
 import { UpdatePaymentStatusDto } from './dto/update-payment-status.dto';
 import { PaymentPageQueryDto } from './dto/payment-page-query.dto';
 import { EmailService } from '../email/email.service';
+import { sendEmailSafely } from '../email/email-safe.wrapper';
 import { PayosService } from './payos.service';
 import { PayosWebhookDto } from './dto/payos-webhook.dto';
 import type { PaymentLink } from '@payos/node';
@@ -25,10 +26,13 @@ import { GuestService } from '../guest/guest.service';
 import { OrderService } from '../order/order.service';
 import { parseMoney } from '../../shared/utils/product-price.util';
 import { SupabaseService } from '../supabase/supabase.service';
+import { RedisService } from '../../shared/services/redis.service';
+import { RedisLockHelper } from '../../shared/helpers/redis-lock.helper';
 
 @Injectable()
 export class PaymentService {
     private readonly logger = new Logger(PaymentService.name);
+    private readonly lockHelper: RedisLockHelper | null = null;
 
     constructor(
         @InjectRepository(Payment)
@@ -50,7 +54,20 @@ export class PaymentService {
         private readonly guestService: GuestService,
         private readonly orderService: OrderService,
         private readonly supabaseService: SupabaseService,
-    ) {}
+        private readonly redisService: RedisService,
+        private readonly dataSource: DataSource,
+    ) {
+        // Initialize lock helper if Redis is available
+        const redisClient = this.redisService.getClient();
+        if (redisClient) {
+            this.lockHelper = new RedisLockHelper(redisClient);
+            this.logger.log('Redis distributed locking enabled for inventory management');
+        } else {
+            this.logger.warn(
+                'Redis not available - inventory locking disabled. Risk of overselling in concurrent checkouts!',
+            );
+        }
+    }
 
     private buildPayosItems(
         order: Order,
@@ -897,6 +914,15 @@ export class PaymentService {
         );
     }
 
+    /**
+     * Reduce inventory with distributed locking to prevent overselling
+     * 
+     * Implements UC06.1: Atomic stock check and update with Redis distributed lock
+     * 
+     * @param orderId Order ID
+     * @throws ConflictException if lock cannot be acquired
+     * @throws apiBadRequest if insufficient stock
+     */
     private async reduceInventory(orderId: number): Promise<void> {
         const orderItems = await this.orderItemRepository.find({
             where: { orderId },
@@ -926,30 +952,121 @@ export class PaymentService {
                 : [];
         const variantMap = new Map(variants.map((v) => [v.id, v]));
 
+        // Process each item with distributed locking
         for (const item of orderItems) {
-            const variant = item.variantId
-                ? variantMap.get(item.variantId)
-                : null;
-            if (variant) {
-                const newStockQuantity = Math.max(
-                    0,
-                    variant.stockQuantity - item.quantity,
-                );
-                await this.variantRepository.update(variant.id, {
-                    stockQuantity: newStockQuantity,
+            const lockKey = item.variantId
+                ? `inventory:lock:variant:${item.variantId}`
+                : `inventory:lock:product:${item.productId}`;
+
+            const lockToken = this.lockHelper
+                ? await this.lockHelper.acquireLock(lockKey, 10000)
+                : 'no-redis'; // Fallback when Redis unavailable
+
+            if (!lockToken && this.lockHelper) {
+                this.logger.error({
+                    msg: 'inventory.lockFailed',
+                    orderId,
+                    productId: item.productId,
+                    variantId: item.variantId,
                 });
-                continue;
+                throw new ConflictException(
+                    'Product is locked by another transaction. Please try again.',
+                );
             }
 
-            const product = productMap.get(item.productId);
-            if (product) {
-                const newStockQuantity = Math.max(
-                    0,
-                    product.stockQuantity - item.quantity,
-                );
-                await this.productRepository.update(product.id, {
-                    stockQuantity: newStockQuantity,
-                });
+            try {
+                const variant = item.variantId
+                    ? variantMap.get(item.variantId)
+                    : null;
+
+                if (variant) {
+                    // Atomic update with stock validation for variant
+                    const result = await this.dataSource
+                        .createQueryBuilder()
+                        .update(ProductVariant)
+                        .set({
+                            stockQuantity: () =>
+                                `stock_quantity - ${item.quantity}`,
+                        })
+                        .where('id = :id AND stock_quantity >= :qty', {
+                            id: variant.id,
+                            qty: item.quantity,
+                        })
+                        .execute();
+
+                    if (result.affected === 0) {
+                        const currentVariant =
+                            await this.variantRepository.findOne({
+                                where: { id: variant.id },
+                            });
+                        this.logger.error({
+                            msg: 'inventory.insufficientStock',
+                            orderId,
+                            variantId: variant.id,
+                            requested: item.quantity,
+                            available: currentVariant?.stockQuantity || 0,
+                        });
+                        apiBadRequest('errors.product.insufficientStock');
+                    }
+
+                    this.logger.log({
+                        msg: 'inventory.reduced',
+                        orderId,
+                        variantId: variant.id,
+                        quantity: item.quantity,
+                    });
+                } else {
+                    // Atomic update with stock validation for product
+                    const product = productMap.get(item.productId);
+                    if (!product) {
+                        this.logger.error({
+                            msg: 'inventory.productNotFound',
+                            orderId,
+                            productId: item.productId,
+                        });
+                        apiNotFound('errors.product.notFound');
+                    }
+
+                    const result = await this.dataSource
+                        .createQueryBuilder()
+                        .update(Product)
+                        .set({
+                            stockQuantity: () =>
+                                `stock_quantity - ${item.quantity}`,
+                        })
+                        .where('id = :id AND stock_quantity >= :qty', {
+                            id: product.id,
+                            qty: item.quantity,
+                        })
+                        .execute();
+
+                    if (result.affected === 0) {
+                        const currentProduct =
+                            await this.productRepository.findOne({
+                                where: { id: product.id },
+                            });
+                        this.logger.error({
+                            msg: 'inventory.insufficientStock',
+                            orderId,
+                            productId: product.id,
+                            requested: item.quantity,
+                            available: currentProduct?.stockQuantity || 0,
+                        });
+                        apiBadRequest('errors.product.insufficientStock');
+                    }
+
+                    this.logger.log({
+                        msg: 'inventory.reduced',
+                        orderId,
+                        productId: product.id,
+                        quantity: item.quantity,
+                    });
+                }
+            } finally {
+                // Always release lock
+                if (this.lockHelper && lockToken !== 'no-redis') {
+                    await this.lockHelper.releaseLock(lockKey, lockToken);
+                }
             }
         }
     }
@@ -961,21 +1078,21 @@ export class PaymentService {
         if (!order.customerEmail) {
             return;
         }
-        try {
-            await this.emailService.sendEmail({
-                to: order.customerEmail,
-                subject: 'Xác nhận yêu cầu thanh toán',
-                html: this.buildPaymentCreatedEmail(order, payment),
-            });
-        } catch (err) {
-            this.logger.warn({
-                msg: 'payment.email.sendFailed',
-                event: 'created',
-                paymentId: payment.id,
+        await sendEmailSafely(
+            async () => {
+                await this.emailService.sendEmail({
+                    to: order.customerEmail,
+                    subject: 'Xác nhận yêu cầu thanh toán',
+                    html: this.buildPaymentCreatedEmail(order, payment),
+                });
+            },
+            {
                 orderId: order.id,
-                error: (err as Error).message,
-            });
-        }
+                userId: order.userId,
+                paymentId: payment.id,
+                emailType: 'payment_created',
+            },
+        );
     }
 
     private async sendPaymentCompletedEmail(
@@ -985,21 +1102,21 @@ export class PaymentService {
         if (!order.customerEmail) {
             return;
         }
-        try {
-            await this.emailService.sendEmail({
-                to: order.customerEmail,
-                subject: 'Thanh toán thành công',
-                html: this.buildPaymentCompletedEmail(order, payment),
-            });
-        } catch (err) {
-            this.logger.warn({
-                msg: 'payment.email.sendFailed',
-                event: 'completed',
-                paymentId: payment.id,
+        await sendEmailSafely(
+            async () => {
+                await this.emailService.sendEmail({
+                    to: order.customerEmail,
+                    subject: 'Thanh toán thành công',
+                    html: this.buildPaymentCompletedEmail(order, payment),
+                });
+            },
+            {
                 orderId: order.id,
-                error: (err as Error).message,
-            });
-        }
+                userId: order.userId,
+                paymentId: payment.id,
+                emailType: 'payment_completed',
+            },
+        );
     }
 
     private async sendPaymentRefundedEmail(
@@ -1009,21 +1126,21 @@ export class PaymentService {
         if (!order.customerEmail) {
             return;
         }
-        try {
-            await this.emailService.sendEmail({
-                to: order.customerEmail,
-                subject: 'Thông báo hoàn tiền',
-                html: this.buildPaymentRefundedEmail(order, payment),
-            });
-        } catch (err) {
-            this.logger.warn({
-                msg: 'payment.email.sendFailed',
-                event: 'refunded',
-                paymentId: payment.id,
+        await sendEmailSafely(
+            async () => {
+                await this.emailService.sendEmail({
+                    to: order.customerEmail,
+                    subject: 'Thông báo hoàn tiền',
+                    html: this.buildPaymentRefundedEmail(order, payment),
+                });
+            },
+            {
                 orderId: order.id,
-                error: (err as Error).message,
-            });
-        }
+                userId: order.userId,
+                paymentId: payment.id,
+                emailType: 'payment_refunded',
+            },
+        );
     }
 
     private buildPaymentCreatedEmail(order: Order, payment: Payment): string {

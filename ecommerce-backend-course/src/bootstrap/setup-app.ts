@@ -5,6 +5,7 @@ import { i18nValidationErrorFactory } from 'nestjs-i18n';
 import * as cookieParser from 'cookie-parser';
 import { APP_CONFIG } from '../config/app/app.config';
 import { Logger } from 'nestjs-pino';
+import { isOriginAllowed } from './is-origin-allowed';
 
 export function setupApp(
     app: NestExpressApplication,
@@ -24,11 +25,7 @@ export function setupApp(
 
     app.enableCors({
         origin: (requestOrigin, callback) => {
-            if (!requestOrigin) {
-                callback(null, true);
-                return;
-            }
-            if (allowlist.includes(requestOrigin)) {
+            if (isOriginAllowed(requestOrigin, allowlist)) {
                 callback(null, true);
                 return;
             }

@@ -12,6 +12,7 @@ import {
     HttpCode,
     Put,
     Query,
+    Headers,
 } from '@nestjs/common';
 import {
     ApiBody,
@@ -231,7 +232,7 @@ export class ProductImageController {
     @ApiConsumes('multipart/form-data')
     @ApiBody({
         description:
-            'FormData: field `files`. Query `productId` bắt buộc. Không phải JSON.',
+            'FormData: field `files`. Query `productId` bắt buộc. Không phải JSON. Header tùy chọn `Idempotency-Key` (UUID do client sinh) để tránh tạo bản ghi trùng khi thử lại.',
         schema: {
             type: 'object',
             required: ['files'],
@@ -284,6 +285,7 @@ export class ProductImageController {
         @Query('altText') altText?: string,
         @Query('displayOrder') displayOrder?: string,
         @Query('isPrimary') isPrimary?: string,
+        @Headers('idempotency-key') idempotencyKey?: string,
     ): Promise<ProductImageResponseDto[]> {
         if (!files || files.length === 0) {
             throw new Error('No files uploaded');
@@ -313,6 +315,7 @@ export class ProductImageController {
                     altText,
                     displayOrder ? parseInt(displayOrder) + i : i,
                     isPrimary === 'true' && i === 0,
+                    idempotencyKey,
                 );
             productImages.push(productImage);
         }

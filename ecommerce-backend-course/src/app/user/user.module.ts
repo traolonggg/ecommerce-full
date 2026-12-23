@@ -9,6 +9,7 @@ import { AuthGuard } from '../../core/guards/auth.guard';
 import { AuthService } from '../auth/auth.service';
 import { SessionAuthService } from '../auth/session-auth.service';
 import { SessionService } from '../session/session.service';
+import { TokenBlacklistService } from '../session/token-blacklist.service';
 import { Session } from '../auth/entities/session.entity';
 import { GuestModule } from '../guest/guest.module';
 
@@ -26,6 +27,7 @@ import { GuestModule } from '../guest/guest.module';
         SessionAuthService,
         AuthService,
         SessionService,
+        TokenBlacklistService,
     ],
     exports: [
         UserService,
@@ -34,6 +36,7 @@ import { GuestModule } from '../guest/guest.module';
         SessionAuthService,
         AuthService,
         SessionService,
+        TokenBlacklistService,
     ],
 })
 export class UserModule {}

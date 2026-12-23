@@ -37,7 +37,7 @@ export async function ProductStaticContent({ product, locale, labels }: Props) {
   cacheTag(`product-${product.id}`);
   cacheTag(`product-${product.id}-${locale}`);
 
-  const descriptionHtml = sanitizeProductDescriptionHtml(
+  const descriptionHtml = await sanitizeProductDescriptionHtml(
     product.description?.trim() || product.shortDescription?.trim() || "",
   );
   const sortedAttrs = product.attributes?.length

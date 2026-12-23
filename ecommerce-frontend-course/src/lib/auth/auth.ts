@@ -1,12 +1,34 @@
 import { betterAuth } from 'better-auth';
 import { bearer } from 'better-auth/plugins';
 import { nextCookies } from 'better-auth/next-js';
+import { createAuthMiddleware, APIError } from 'better-auth/api';
 import { Pool } from 'pg';
 import { parseEnvOrigins } from '@/lib/parse-env-origins';
 import {
   sendPasswordResetEmail,
   sendVerificationEmail,
 } from '@/lib/auth/send-auth-email';
+
+/**
+ * UC02.2 exception flow: tài khoản đã bị admin khóa/xóa mềm
+ * (user.deletedAt != null) phải bị từ chối đăng nhập với HTTP 403,
+ * không được cấp session mới.
+ */
+async function isAccountLocked(
+  pool: Pool,
+  where: { email?: string; userId?: string },
+): Promise<boolean> {
+  const result = where.email
+    ? await pool.query(
+        'SELECT "deletedAt" FROM "user" WHERE email = $1 LIMIT 1',
+        [where.email],
+      )
+    : await pool.query(
+        'SELECT "deletedAt" FROM "user" WHERE id = $1 LIMIT 1',
+        [where.userId],
+      );
+  return Boolean(result.rows[0]?.deletedAt);
+}
 
 function getAppUrl(): string {
   const raw =
@@ -61,6 +83,10 @@ const pool = new Pool({
   user: process.env.DB_USERNAME || 'postgres',
   password: process.env.DB_PASSWORD || 'postgres',
   database: process.env.DB_NAME || 'ecommerce',
+  ssl:
+    String(process.env.DB_SSL).toLowerCase() === 'true'
+      ? { rejectUnauthorized: false }
+      : undefined,
   max: 20,
   idleTimeoutMillis: 30000,
   connectionTimeoutMillis: 2000,
@@ -71,9 +97,42 @@ const appUrl = getAppUrl();
 export const auth = betterAuth({
   database: pool,
   plugins: [nextCookies(), bearer()],
+  hooks: {
+    before: createAuthMiddleware(async (ctx) => {
+      // UC02.2: chặn sớm đăng nhập email/password nếu tài khoản đã bị
+      // khóa/xóa mềm, trả message rõ ràng thay vì lỗi chung chung.
+      if (ctx.path === '/sign-in/email' && ctx.body?.email) {
+        const locked = await isAccountLocked(pool, {
+          email: ctx.body.email,
+        });
+        if (locked) {
+          throw new APIError('FORBIDDEN', {
+            message: 'Tài khoản này đã bị khóa. Vui lòng liên hệ quản trị viên.',
+          });
+        }
+      }
+    }),
+  },
+  databaseHooks: {
+    session: {
+      create: {
+        before: async (session) => {
+          // UC02.2: lưới an toàn cho mọi luồng tạo session (kể cả Google
+          // OAuth), chặn nếu tài khoản đã bị khóa/xóa mềm.
+          const locked = await isAccountLocked(pool, {
+            userId: session.userId,
+          });
+          if (locked) {
+            return false;
+          }
+          return { data: session };
+        },
+      },
+    },
+  },
   emailAndPassword: {
     enabled: true,
-    requireEmailVerification: true,
+    requireEmailVerification: false,
     sendResetPassword: async ({ user, token }) => {
       const resetPasswordUrl = `${appUrl}/auth/reset-password?token=${encodeURIComponent(token)}`;
       await sendPasswordResetEmail(user.email, user.name, resetPasswordUrl);
@@ -96,8 +155,14 @@ export const auth = betterAuth({
       clientId: process.env.GOOGLE_CLIENT_ID || '',
       clientSecret: process.env.GOOGLE_CLIENT_SECRET || '',
       mapProfileToUser: () => ({
-        emailVerified: false,
+        emailVerified: true,
       }),
+    },
+  },
+  account: {
+    accountLinking: {
+      enabled: true,
+      trustedProviders: ['google'],
     },
   },
   secret: process.env.BETTER_AUTH_SECRET || '',

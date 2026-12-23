@@ -1,8 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { apiNotFound } from '../../shared/helpers/api-i18n';
+import { apiNotFound, apiBadRequest } from '../../shared/helpers/api-i18n';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, IsNull } from 'typeorm';
 import { Category } from '../category/entities/category.entity';
+import { Product } from '../product/entities/product.entity';
 import { CreateCategoryDto } from './dto/create-category.dto';
 import { UpdateCategoryDto } from './dto/update-category.dto';
 import { I18nResolverService } from '../i18n/i18n-resolver.service';
@@ -14,6 +15,8 @@ export class CategoryService {
     constructor(
         @InjectRepository(Category)
         private readonly categoryRepository: Repository<Category>,
+        @InjectRepository(Product)
+        private readonly productRepository: Repository<Product>,
         private readonly i18nResolver: I18nResolverService,
         private readonly supabaseService: SupabaseService,
     ) {}
@@ -75,6 +78,18 @@ export class CategoryService {
     async remove(id: number) {
         const exists = await this.categoryRepository.findOne({ where: { id } });
         if (!exists) apiNotFound('errors.category.notFound');
+
+        // UC09.1: chặn xóa danh mục còn sản phẩm đang hoạt động, yêu cầu
+        // chuyển sản phẩm sang danh mục khác trước khi xóa.
+        const activeProductCount = await this.productRepository.count({
+            where: { categoryId: id, isActive: true, deletedAt: IsNull() },
+        });
+        if (activeProductCount > 0) {
+            apiBadRequest('errors.category.hasActiveProducts', {
+                count: activeProductCount,
+            });
+        }
+
         await this.categoryRepository.softDelete(id);
         return { success: true };
     }

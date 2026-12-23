@@ -9,6 +9,7 @@ import {
     Post,
     Put,
     Query,
+    Req,
 } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ResEx } from '../../swagger/response-examples';
@@ -17,11 +18,37 @@ import { UserRole } from 'src/shared/types/enums';
 import { AccountService } from './account.service';
 import { CreateAccountDto } from './dto/create-account.dto';
 import { UpdateAccountDto } from './dto/update-account.dto';
+import { ChangePasswordDto } from './dto/change-password.dto';
+import { apiNotFound } from '../../shared/helpers/api-i18n';
 
 @ApiTags('Tài khoản hệ thống (Admin)')
 @Controller('account')
 export class AccountController {
     constructor(private readonly accountService: AccountService) {}
+
+    @Post('change-password')
+    @ApiOperation({
+        summary: 'Đổi mật khẩu (UC04.1)',
+        operationId: 'account_change_password',
+    })
+    @ApiOkResponse({
+        description: 'Ví dụ phản hồi',
+        schema: {
+            example: {
+                success: true,
+                message: 'Password changed successfully',
+            },
+        },
+    })
+    @HttpCode(HttpStatus.OK)
+    @RequireRoles(UserRole.CUSTOMER, UserRole.ADMIN)
+    async changePassword(@Body() dto: ChangePasswordDto, @Req() req: any) {
+        const userId = req.user?.id;
+        if (!userId) {
+            apiNotFound('errors.common.userNotFound');
+        }
+        return this.accountService.changePassword(userId, dto);
+    }
 
     @Post()
     @ApiOperation({

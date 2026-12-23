@@ -14,6 +14,7 @@ import { RolesGuard } from '../../core/guards/role.guard';
 import { AuthGuard } from '../../core/guards/auth.guard';
 import { SessionAuthService } from '../auth/session-auth.service';
 import { SessionService } from '../session/session.service';
+import { SessionModule } from '../session/session.module';
 import { UserService } from '../user/user.service';
 import { EmailModule } from '../email/email.module';
 import { PayosService } from './payos.service';
@@ -26,6 +27,7 @@ import { SupabaseModule } from '../supabase/supabase.module';
     imports: [
         OrderModule,
         SupabaseModule,
+        SessionModule, // Added for TokenBlacklistService
         ConfigModule,
         TypeOrmModule.forFeature([Payment]),
         TypeOrmModule.forFeature([Order]),

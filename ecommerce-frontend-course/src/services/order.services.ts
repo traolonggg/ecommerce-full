@@ -96,4 +96,12 @@ export const orderService = {
   claimGuestOrder: async (orderId: number): Promise<Order> => {
     return axiosInstance.post<Order>('/orders/claim-guest', { orderId });
   },
+
+  cancelOrder: async (
+    orderId: number,
+  ): Promise<{ success: boolean; message: string }> => {
+    return axiosInstance.post<{ success: boolean; message: string }>(
+      `/orders/${orderId}/cancel`,
+    );
+  },
 };

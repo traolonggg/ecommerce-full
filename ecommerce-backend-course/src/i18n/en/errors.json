@@ -26,11 +26,13 @@
         "optionValueNotFound": "Product option value not found",
         "attributeNotFound": "Product attribute not found",
         "imageNotFound": "Product image not found",
-        "imageNotFoundById": "Product image #{id} does not exist"
+        "imageNotFoundById": "Product image #{id} does not exist",
+        "invalidCategory": "Category {categoryId} does not exist or has been removed"
     },
     "category": {
         "notFound": "Category not found",
-        "translationNotFound": "No category #{categoryId} translation for locale \"{locale}\""
+        "translationNotFound": "No category #{categoryId} translation for locale \"{locale}\"",
+        "hasActiveProducts": "Cannot delete this category: it still has {count} active product(s). Move them to another category first."
     },
     "catalog": {
         "productTranslationNotFound": "No product #{productId} translation for locale \"{locale}\"",
@@ -53,7 +55,11 @@
         "quantityMustBePositive": "Quantity must be greater than 0",
         "guestSessionMissing": "Missing guest session cookie to verify cart ownership",
         "guestSessionInvalid": "Guest session is invalid or expired (max 12 hours)",
-        "guestOrderMismatch": "Order does not belong to this guest cart or is already linked"
+        "guestOrderMismatch": "Order does not belong to this guest cart or is already linked",
+        "cannotCancelStatus": "Cannot cancel order in {status} status",
+        "invalidStateTransition": "Invalid order state transition from {from} to {to}",
+        "inventoryLockFailed": "Failed to acquire inventory lock. Please try again.",
+        "insufficientStockAtomic": "Insufficient stock for product variant {variantId}. Available: {available}, requested: {requested}"
     },
     "payment": {
         "notFound": "Payment not found",
@@ -85,7 +91,13 @@
         "percentMax100": "Percentage discount cannot exceed 100"
     },
     "account": {
-        "notFound": "Account not found"
+        "notFound": "Account not found",
+        "currentPasswordIncorrect": "Current password is incorrect",
+        "passwordChangeFailed": "Failed to change password",
+        "sessionRevoked": "Your session has been revoked. Please sign in again."
+    },
+    "user": {
+        "cannotModifySelf": "You cannot lock or change the role of your own account"
     },
     "profile": {
         "userNotFound": "User not found",
@@ -99,11 +111,13 @@
         "emailSendFailed": "Failed to send email",
         "secretNotConfigured": "BETTER_AUTH_SECRET is not configured",
         "verificationFailed": "Verification failed: {reason}",
-        "storefrontOnlyFlow": "This verification flow is only supported on the storefront (better-auth)"
+        "storefrontOnlyFlow": "This verification flow is only supported on the storefront (better-auth)",
+        "tokenBlacklisted": "This session token has been revoked. Please sign in again."
     },
     "dashboard": {
         "invalidToDate": "Invalid \"to\" date",
-        "invalidFromDate": "Invalid \"from\" date"
+        "invalidFromDate": "Invalid \"from\" date",
+        "fromAfterTo": "\"from\" date must not be after \"to\" date"
     },
     "validation": {
         "failed": "Validation failed"

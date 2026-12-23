@@ -26,11 +26,13 @@
         "optionValueNotFound": "Không tìm thấy giá trị tùy chọn",
         "attributeNotFound": "Không tìm thấy thuộc tính sản phẩm",
         "imageNotFound": "Không tìm thấy ảnh sản phẩm",
-        "imageNotFoundById": "Ảnh sản phẩm #{id} không tồn tại"
+        "imageNotFoundById": "Ảnh sản phẩm #{id} không tồn tại",
+        "invalidCategory": "Danh mục {categoryId} không tồn tại hoặc đã bị xóa"
     },
     "category": {
         "notFound": "Không tìm thấy danh mục",
-        "translationNotFound": "Không có bản dịch danh mục #{categoryId} cho locale \"{locale}\""
+        "translationNotFound": "Không có bản dịch danh mục #{categoryId} cho locale \"{locale}\"",
+        "hasActiveProducts": "Không thể xóa danh mục này: vẫn còn {count} sản phẩm đang hoạt động. Vui lòng chuyển sản phẩm sang danh mục khác trước."
     },
     "catalog": {
         "productTranslationNotFound": "Không có bản dịch sản phẩm #{productId} cho locale \"{locale}\"",
@@ -53,7 +55,11 @@
         "quantityMustBePositive": "Số lượng phải lớn hơn 0",
         "guestSessionMissing": "Thiếu phiên guest (cookie) để xác nhận quyền với giỏ hàng",
         "guestSessionInvalid": "Phiên guest không hợp lệ hoặc đã hết hạn (tối đa 12 giờ)",
-        "guestOrderMismatch": "Đơn hàng không thuộc giỏ guest hoặc đã được liên kết"
+        "guestOrderMismatch": "Đơn hàng không thuộc giỏ guest hoặc đã được liên kết",
+        "cannotCancelStatus": "Không thể hủy đơn hàng ở trạng thái {status}",
+        "invalidStateTransition": "Chuyển trạng thái không hợp lệ từ {from} sang {to}",
+        "inventoryLockFailed": "Không thể khóa tồn kho. Vui lòng thử lại.",
+        "insufficientStockAtomic": "Không đủ tồn kho cho biến thể {variantId}. Có sẵn: {available}, yêu cầu: {requested}"
     },
     "payment": {
         "notFound": "Không tìm thấy payment",
@@ -85,7 +91,13 @@
         "percentMax100": "Giảm theo %: discountValue không được vượt quá 100"
     },
     "account": {
-        "notFound": "Không tìm thấy tài khoản"
+        "notFound": "Không tìm thấy tài khoản",
+        "currentPasswordIncorrect": "Mật khẩu hiện tại không đúng",
+        "passwordChangeFailed": "Đổi mật khẩu thất bại",
+        "sessionRevoked": "Phiên đăng nhập đã bị thu hồi. Vui lòng đăng nhập lại."
+    },
+    "user": {
+        "cannotModifySelf": "Bạn không thể tự khóa hoặc tự đổi vai trò của chính tài khoản mình"
     },
     "profile": {
         "userNotFound": "Không tìm thấy người dùng",
@@ -99,11 +111,13 @@
         "emailSendFailed": "Gửi email thất bại",
         "secretNotConfigured": "BETTER_AUTH_SECRET chưa được cấu hình",
         "verificationFailed": "Xác thực thất bại: {reason}",
-        "storefrontOnlyFlow": "Luồng xác thực này chỉ hỗ trợ trên storefront (better-auth)"
+        "storefrontOnlyFlow": "Luồng xác thực này chỉ hỗ trợ trên storefront (better-auth)",
+        "tokenBlacklisted": "Phiên đăng nhập đã bị thu hồi. Vui lòng đăng nhập lại."
     },
     "dashboard": {
         "invalidToDate": "Ngày \"to\" không hợp lệ",
-        "invalidFromDate": "Ngày \"from\" không hợp lệ"
+        "invalidFromDate": "Ngày \"from\" không hợp lệ",
+        "fromAfterTo": "Ngày \"from\" không được sau ngày \"to\""
     },
     "validation": {
         "failed": "Dữ liệu không hợp lệ"

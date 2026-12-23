@@ -12,6 +12,7 @@ import { Label } from '@/components/ui/label';
 import { productService } from '@/services/product.services';
 import type { Category, ProductDetail } from '@/types/api.types';
 import { toast } from 'sonner';
+import { ProductImagesManager } from './product-images-manager';
 
 interface ProductFormProps {
   initialData?: ProductDetail;
@@ -84,11 +85,12 @@ export function ProductForm({ initialData, isEdit }: ProductFormProps) {
       if (isEdit && initialData?.id) {
         await productService.updateProduct(initialData.id, payload);
         toast.success('Cập nhật sản phẩm thành công');
+        router.push('/admin/products');
       } else {
-        await productService.createProduct(payload);
-        toast.success('Thêm sản phẩm thành công');
+        const created = await productService.createProduct(payload);
+        toast.success('Thêm sản phẩm thành công. Bây giờ bạn có thể tải ảnh lên.');
+        router.push(`/admin/products/${created.id}`);
       }
-      router.push('/admin/products');
       router.refresh();
     } catch (err: any) {
       toast.error(err?.response?.data?.message || 'Có lỗi xảy ra khi lưu sản phẩm');
@@ -261,26 +263,7 @@ export function ProductForm({ initialData, isEdit }: ProductFormProps) {
                 </select>
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="imageUrl">URL hình ảnh đại diện</Label>
-                <Input
-                  id="imageUrl"
-                  value={formData.imageUrl}
-                  onChange={(e) =>
-                    setFormData({ ...formData, imageUrl: e.target.value })
-                  }
-                  placeholder="https://example.com/image.jpg"
-                />
-                {formData.imageUrl && (
-                  <div className="mt-2 h-36 w-full rounded-md overflow-hidden border border-border bg-muted/30 flex items-center justify-center">
-                    <img
-                      src={formData.imageUrl}
-                      alt="Preview"
-                      className="h-full w-full object-contain"
-                    />
-                  </div>
-                )}
-              </div>
+              <ProductImagesManager productId={initialData?.id} />
 
               <div className="flex items-center justify-between pt-2 border-t border-border">
                 <div className="space-y-0.5">

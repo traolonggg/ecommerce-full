@@ -158,7 +158,13 @@
     "quantity": "Quantity:",
     "product": "Product",
     "loadError": "Unable to load order information",
-    "notFound": "Order not found"
+    "notFound": "Order not found",
+    "cancelOrder": "Cancel order",
+    "cancelOrderConfirmTitle": "Cancel this order?",
+    "cancelOrderConfirmDesc": "The order will be marked as cancelled and stock will be restored. This action cannot be undone.",
+    "cancelling": "Cancelling...",
+    "cancelSuccess": "Order cancelled successfully",
+    "cancelError": "Unable to cancel order"
   },
   "account": {
     "breadcrumb": "Account",

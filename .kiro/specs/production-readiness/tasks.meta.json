@@ -1,0 +1,527 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Implement `ProductionConfigGuard` in `src/config/production-config.guard.ts`: when `NODE_ENV=production`, verify `BETTER_AUTH_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`, `SMTP_USER`, `SMTP_PASS`, `PAYOS_CHECKSUM_KEY`, `DB_PASSWORD` are all non-empty; throw a descriptive error naming every missing variable": [
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798022843059
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798022870330
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798023175233
+      }
+    ],
+    "1.2 Wire the guard into `src/main.ts` bootstrap, before `app.listen`, so a missing secret halts startup with no open port": [
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798022844125
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798023196639
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798023652221
+      }
+    ],
+    "1.3 Write example tests for `ProductionConfigGuard`: all secrets present passes, each secret individually missing throws with that variable's name in the message, non-production mode never throws": [
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798022844242
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798023672503
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798026283905
+      }
+    ],
+    "2.1 Implement `sendEmailSafely(fn, context)` in `src/app/email/email-safe.wrapper.ts`: await `fn()` inside try/catch, log errors at `error` level with `context`, never rethrow": [
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798022844348
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798022875830
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798023176709
+      }
+    ],
+    "2.2 Migrate every business call site that sends email (email verification, password reset, order confirmation, payment invoice) to call `sendEmailSafely` instead of `EmailService` directly": [
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798022844432
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798023203159
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798023653713
+      }
+    ],
+    "2.3 Write a config check (unit test) rejecting known personal-email domains (e.g. `gmail.com`) for `SMTP_USER` when `NODE_ENV=production`": [
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798022844523
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798023683535
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798026285362
+      }
+    ],
+    "2.4 Property test for Property 1 (fast-check, >=100 runs): generate arbitrary business operations that send email as a side effect and arbitrary email-service failure modes; assert the operation always completes successfully and no error escapes `sendEmailSafely`": [
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798022844601
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798026306559
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798026939174
+      }
+    ],
+    "3.1 Add nullable `idempotency_key` column with a unique index to `product_images` via TypeORM migration": [
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798022844673
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798022883322
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798023178204
+      }
+    ],
+    "3.2 Accept an optional `Idempotency-Key` request header in `ProductImageController.uploadAndCreate` and pass it through to the service layer": [
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798022844793
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798023209673
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798023654717
+      }
+    ],
+    "3.3 Update `ProductImageService.createProductImageFromUpload`: if a record with the same `idempotency_key` and `productId` already exists, return it instead of creating a new row": [
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798022844874
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798023692740
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798026286376
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798026703255
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798026935683
+      }
+    ],
+    "3.4 Property test for Property 2 (fast-check, >=100 runs): generate arbitrary sequences of upload attempts (mixed transient failures and retries, with and without idempotency keys) for a product; assert at most one `isPrimary = true` row exists afterward": [
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798022845042
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798026320362
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798026937669
+      }
+    ],
+    "4.1 In `ProductService.create` and `ProductService.update`, look up `categoryId` against `categoryRepository` filtering `deletedAt IS NULL`; reject with `apiBadRequest('errors.product.invalidCategory')` when not found": [
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798022845119
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798022890428
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798023179725
+      }
+    ],
+    "4.2 Add `errors.product.invalidCategory` translations to `en/errors.json` and `vi/errors.json`": [
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798022845182
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798023216677
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798023656219
+      }
+    ],
+    "4.3 Property test for Property 3 (fast-check, >=100 runs): generate arbitrary `categoryId` values (existing, soft-deleted, never-existed, zero, negative, out-of-range); assert acceptance if and only if a non-deleted category with that id exists": [
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798022845250
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798023705552
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798026288375
+      }
+    ],
+    "4.4 Build `scripts/check-relational-integrity.ts`: query products whose `category_id` has no matching non-deleted category, print a JSON report to stdout": [
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798022845323
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798026331844
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798026940673
+      }
+    ],
+    "4.5 Property test for Property 4 (fast-check, >=100 runs): generate arbitrary product/category fixture states; assert the script's reported product set exactly equals a direct reference SQL computation over the same fixture": [
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798022845418
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798026964982
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798027757667
+      }
+    ],
+    "5.1 Create `HealthModule`/`HealthController` exposing public `GET /api/v1/health`": [
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798022845531
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798022896764
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798023180395
+      }
+    ],
+    "5.2 Implement parallel checks (`Promise.allSettled`) against PostgreSQL (`SELECT 1`), Redis (`PING`), and Supabase Storage (`listBuckets`); aggregate into `{ status: 'ok' | 'degraded', dependencies: {...} }`, returning HTTP 503 when `degraded`": [
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798022845603
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798023226734
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798023657499
+      }
+    ],
+    "5.3 Example test: all three dependencies healthy returns HTTP 200 with `status: 'ok'`": [
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798022845673
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798023712869
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798026289179
+      }
+    ],
+    "5.4 Property test for Property 7 (fast-check, >=100 runs): generate every non-empty subset of {Postgres, Redis, Storage} as failing; assert the endpoint never reports `status: 'ok'` / HTTP 200 for any such subset": [
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798022845783
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798026342336
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798026942182
+      }
+    ],
+    "5.5 Write `docs/ROLLBACK_PROCEDURE.md` describing the rollback steps for a failed production deployment": [
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798022845868
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798026974773
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798027758675
+      }
+    ],
+    "6.1 Extract the Origin-allow decision in `setup-app.ts` into an exported pure function `isOriginAllowed(origin, allowlist)` so it can be unit/property tested directly": [
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798022845988
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798026350460
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798026943090
+      }
+    ],
+    "6.2 Property test for Property 5 (fast-check, >=100 runs): generate arbitrary Origin strings (exact matches, near-miss subdomains, scheme/port variations, empty, malformed) against a fixed allowlist; assert the function allows if and only if the origin is present verbatim in the allowlist": [
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798022846070
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798026982601
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798027760158
+      }
+    ],
+    "6.3 Configure pino logger redaction paths (e.g. `req.body.password`, `req.headers.authorization`, session token fields) in `src/config/logger/logger.module.ts`": [
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798022846148
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798026990836
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798027761655
+      }
+    ],
+    "6.4 Property test for Property 6 (fast-check, >=100 runs): generate arbitrary request payloads embedding sentinel secret-shaped values at varying field names/positions; assert no emitted log line contains the raw sentinel value": [
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798022846217
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798027785093
+      }
+    ],
+    "7.1 Write `docs/USE_CASE_COMPLIANCE.md` listing all 39 use cases from `UsecaseReport.txt` with a status column (verified / intentional deviation with reason / needs fix), building on the findings already recorded in `SPEC_FIX_UC_GAPS.md`": [
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798022846293
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798027003312
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798027762904
+      }
+    ],
+    "7.2 Resolve or explicitly re-classify any remaining \"needs fix\" rows in `docs/USE_CASE_COMPLIANCE.md` until none remain before production deployment": [
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798022846353
+      }
+    ],
+    "7.3 Write `docs/PRODUCTION_OPS_CHECKLIST.md` covering: chosen transactional email provider and its send limits (2.1), confirmation that it is not a personal free account (2.2), and the storage provider's anti-data-loss configuration (backups/retention) (3.1)": [
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798022846452
+      },
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798027797599
+      }
+    ],
+    "8.1 Add a `test` job to `.github/workflows/deploy.yml` running `npm ci`, `npm run build`, `npm test`, `npm run test:e2e`": [
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798022846520
+      }
+    ],
+    "8.2 Add `needs: [test]` to the existing `deploy` job so it only runs after `test` succeeds": [
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798022846615
+      }
+    ],
+    "8.3 Verify the pipeline blocks deployment by temporarily introducing a failing test on a throwaway branch and confirming the `deploy` job does not run": [
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798022846712
+      }
+    ],
+    "1. Production config guard (Requirement 1)": [
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798026284040
+      }
+    ],
+    "3. Idempotent product image upload (Requirement 3)": [
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798026937722
+      }
+    ],
+    "2. Email delivery safety wrapper (Requirement 2)": [
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798026939226
+      }
+    ],
+    "4. Category reference validation and integrity tooling (Requirement 4)": [
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798027757723
+      }
+    ],
+    "5. Health check endpoint (Requirement 8)": [
+      {
+        "executionId": "aa4cd877-59c8-4add-9c40-0b28650f5082",
+        "chatSessionId": "sess_c40f1528-3a94-4599-ab2c-166249f2560a",
+        "timestamp": 1798027758725
+      }
+    ]
+  }
+}

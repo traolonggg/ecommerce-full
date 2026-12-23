@@ -13,4 +13,12 @@ export class SessionService {
     getSession(token: string) {
         return this.sessionRepository.findOne({ where: { token } });
     }
+
+    findAllByUserId(userId: string) {
+        return this.sessionRepository.find({ where: { userId } });
+    }
+
+    deleteAllByUserId(userId: string) {
+        return this.sessionRepository.delete({ userId });
+    }
 }

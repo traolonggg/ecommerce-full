@@ -2,14 +2,14 @@ import { Injectable, Logger } from '@nestjs/common';
 import { apiBadRequest, apiNotFound } from '../../shared/helpers/api-i18n';
 import { GuestService } from '../guest/guest.service';
 import { InjectRepository, InjectDataSource } from '@nestjs/typeorm';
-import { Repository, DataSource, SelectQueryBuilder } from 'typeorm';
+import { Repository, DataSource, SelectQueryBuilder, In, EntityManager } from 'typeorm';
 import { Order } from '../order/entities/order.entity';
 import { Coupon } from '../coupon/entities/coupon.entity';
 import { OrderItem } from '../order/entities/order-item.entity';
 import { Product } from '../product/entities/product.entity';
 import { ProductVariant } from '../product/entities/product-variant.entity';
 import { OrderStatusHistory } from '../order/entities/order-status-history.entity';
-import { Payment, PaymentStatusEnum } from '../payment/entities/payment.entity';
+import { Payment, PaymentStatusEnum, PaymentMethod } from '../payment/entities/payment.entity';
 import { User } from '../user/entities/user.entity';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { UpdateOrderDto } from './dto/update-order.dto';
@@ -24,6 +24,12 @@ import {
     resolveVariantUnitPrice,
 } from '../../shared/utils/product-price.util';
 import { SupabaseService } from '../supabase/supabase.service';
+import {
+    canTransition,
+    getTransitionErrorMessage,
+    getCancellationErrorMessage,
+    requiresStockRestoration,
+} from './order-state-machine';
 
 @Injectable()
 export class OrderService {
@@ -175,6 +181,121 @@ export class OrderService {
             subtotal: subtotal,
             discountAmount,
             totalAmount: totalAmount > 0 ? totalAmount : 0,
+        });
+    }
+
+    /**
+     * Restore stock quantities when order is cancelled or refunded
+     * 
+     * Implements UC07.3 (User cancel order) and UC11.2 (Admin cancel order)
+     * 
+     * @param order Order entity with order items
+     * @throws apiNotFound if product/variant not found
+     */
+    private async restoreStock(order: Order): Promise<void> {
+        if (!order.orderItems || order.orderItems.length === 0) {
+            return;
+        }
+
+        const productIds = order.orderItems.map((item) => item.productId);
+        const products = await this.productRepository.find({
+            where: { id: In(productIds) },
+        });
+
+        const productMap = new Map(
+            products.map((product) => [product.id, product]),
+        );
+
+        const variantIds = order.orderItems
+            .map((item) => item.variantId)
+            .filter((id): id is number => id != null);
+        const variants =
+            variantIds.length > 0
+                ? await this.variantRepository.find({
+                      where: { id: In(variantIds) },
+                  })
+                : [];
+        const variantMap = new Map(variants.map((v) => [v.id, v]));
+
+        // Restore stock for each item
+        for (const item of order.orderItems) {
+            if (item.variantId) {
+                const variant = variantMap.get(item.variantId);
+                if (variant) {
+                    await this.variantRepository.increment(
+                        { id: variant.id },
+                        'stockQuantity',
+                        item.quantity,
+                    );
+                    this.logger.log({
+                        msg: 'stock.restored',
+                        orderId: order.id,
+                        variantId: variant.id,
+                        quantity: item.quantity,
+                    });
+                }
+            } else {
+                const product = productMap.get(item.productId);
+                if (product) {
+                    await this.productRepository.increment(
+                        { id: product.id },
+                        'stockQuantity',
+                        item.quantity,
+                    );
+                    this.logger.log({
+                        msg: 'stock.restored',
+                        orderId: order.id,
+                        productId: product.id,
+                        quantity: item.quantity,
+                    });
+                }
+            }
+        }
+
+        this.logger.log({
+            msg: 'order.stockRestored',
+            orderId: order.id,
+            itemCount: order.orderItems.length,
+        });
+    }
+
+    /**
+     * Give back a coupon's usage slot when a paid order that used it is
+     * cancelled or refunded.
+     *
+     * Implements UC07.3 / UC11.2: `PaymentService.bumpCouponUsage` only
+     * increments `coupon.usedCount` once a payment actually completes (see
+     * `markPaymentCompleted` / `handlePayosWebhook`). Cancelling an order
+     * before that point never bumped the counter, so there is nothing to
+     * restore - hence the `paymentStatus === PAID` guard below, not just
+     * "had a coupon".
+     *
+     * @param order Order snapshot fetched before this cancellation's own
+     * status update, so `paymentStatus` reflects its state prior to the
+     * cancellation.
+     * @param manager Transaction manager the caller is already inside, so
+     * this update is atomic with the status change and stock restoration.
+     */
+    private async restoreCouponUsage(
+        order: Order,
+        manager: EntityManager,
+    ): Promise<void> {
+        if (!order.couponId || order.paymentStatus !== PaymentStatus.PAID) {
+            return;
+        }
+
+        await manager
+            .createQueryBuilder()
+            .update(Coupon)
+            .set({ usedCount: () => '"used_count" - 1' })
+            .where('id = :id', { id: order.couponId })
+            .andWhere('used_count > 0')
+            .execute();
+
+        this.logger.log({
+            msg: 'coupon.usageRestored',
+            orderId: order.id,
+            couponId: order.couponId,
         });
     }
 
@@ -573,14 +694,42 @@ export class OrderService {
         }
 
         const refreshed = await this.refreshPendingOrderItemPrices(order);
-        if (!refreshed) {
+        const finalOrder = refreshed
+            ? await this.orderRepository.findOne({
+                  where: { id: order.id },
+                  relations,
+              })
+            : order;
+
+        return this.withPublicImageUrls(finalOrder);
+    }
+
+    /**
+     * Converts each cart line's stored Supabase storage path into a public
+     * URL before the cart response reaches the client.
+     *
+     * `OrderItem.productImage` is persisted as a bare storage path (see
+     * `create()` / `addOrderItem()`, which call
+     * `SupabaseService.toStoragePath`), the same representation
+     * `findOneDetailed` already resolves via `toPublicUrl`.
+     * `findCurrentCart` previously skipped this step and returned the raw
+     * path, which the frontend fed straight into `next/image`'s `src` -
+     * that component requires an absolute URL and throws
+     * `Failed to construct 'URL': Invalid URL` on a bare path such as
+     * `product-2/foo.jpg`.
+     */
+    private withPublicImageUrls(order: Order | null): Order | null {
+        if (!order?.orderItems?.length) {
             return order;
         }
 
-        return this.orderRepository.findOne({
-            where: { id: order.id },
-            relations,
-        });
+        for (const item of order.orderItems) {
+            item.productImage = this.supabaseService.toPublicUrl(
+                item.productImage,
+            );
+        }
+
+        return order;
     }
 
     private async refreshPendingOrderItemPrices(
@@ -933,6 +1082,17 @@ export class OrderService {
         return this.findOne(orderId, userId);
     }
 
+    /**
+     * Update order status by admin with state machine validation
+     * 
+     * Implements UC11.1 (Admin order management) and UC11.2 (Stock restoration on cancel)
+     * 
+     * @param orderId Order ID
+     * @param adminUserId Admin user ID
+     * @param dto Update status DTO
+     * @returns Updated order
+     * @throws apiBadRequest if state transition is invalid
+     */
     async updateStatusByAdmin(
         orderId: number,
         adminUserId: string,
@@ -940,20 +1100,115 @@ export class OrderService {
     ): Promise<Order> {
         const order = await this.orderRepository.findOne({
             where: { id: orderId },
+            relations: ['orderItems'],
         });
         if (!order) {
             apiNotFound('errors.order.notFound');
         }
+
+        // Validate state transition using state machine
+        if (!canTransition(order.status, dto.status)) {
+            this.logger.warn({
+                msg: 'order.invalidStateTransition',
+                orderId,
+                from: order.status,
+                to: dto.status,
+                adminUserId,
+            });
+            apiBadRequest('errors.order.invalidStateTransition', {
+                from: order.status,
+                to: dto.status,
+            });
+        }
+
         const userUuid = await this.getUserUuid(adminUserId);
         const updateData: Partial<Order> = { status: dto.status };
+
+        // Set timestamp based on new status
+        if (dto.status === OrderStatus.CANCELLED) {
+            updateData.cancelledAt = new Date();
+        } else if (dto.status === OrderStatus.DELIVERED) {
+            updateData.deliveredAt = new Date();
+        } else if (dto.status === OrderStatus.SHIPPING) {
+            updateData.shippedAt = new Date();
+        }
+
         if (dto.paymentStatus !== undefined) {
             updateData.paymentStatus = dto.paymentStatus;
         }
         if (dto.adminNote !== undefined) {
             updateData.adminNote = dto.adminNote;
         }
-        await this.createStatusHistory(orderId, userUuid, dto.status);
-        await this.orderRepository.update(orderId, updateData);
+
+        // UC11.1: a COD order moving to DELIVERED has no online payment
+        // step, so nothing else ever marks it PAID. Auto-complete the
+        // matching COD payment row and reflect PAID on the order, unless
+        // the admin explicitly set `paymentStatus` in this same request
+        // (an explicit admin choice always wins over this default).
+        let autoCompleteCodPayment = false;
+        if (
+            dto.status === OrderStatus.DELIVERED &&
+            dto.paymentStatus === undefined
+        ) {
+            const codPayment = await this.paymentRepository.findOne({
+                where: { orderId },
+            });
+            if (
+                codPayment &&
+                codPayment.paymentMethod === PaymentMethod.COD &&
+                codPayment.status !== PaymentStatusEnum.COMPLETED
+            ) {
+                autoCompleteCodPayment = true;
+                updateData.paymentStatus = PaymentStatus.PAID;
+            }
+        }
+
+        // Use transaction to ensure atomicity of status update and stock restoration
+        await this.dataSource.transaction(async (manager) => {
+            await manager.update(Order, { id: orderId }, updateData);
+
+            if (autoCompleteCodPayment) {
+                await manager.update(
+                    Payment,
+                    { orderId },
+                    { status: PaymentStatusEnum.COMPLETED, paidAt: new Date() },
+                );
+                this.logger.log({
+                    msg: 'payment.codAutoCompletedOnDelivery',
+                    orderId,
+                });
+            }
+
+            // Restore stock if transitioning to cancellation or refund state
+            if (requiresStockRestoration(dto.status)) {
+                // Load full order with items for stock restoration
+                const fullOrder = await manager.findOne(Order, {
+                    where: { id: orderId },
+                    relations: ['orderItems'],
+                });
+
+                if (fullOrder) {
+                    await this.restoreStock(fullOrder);
+                }
+
+                // UC11.2: give back the coupon usage slot. `order` is the
+                // pre-update snapshot fetched above, so its `paymentStatus`
+                // still reflects whether usage was ever bumped at all.
+                await this.restoreCouponUsage(order, manager);
+
+                this.logger.log({
+                    msg: 'order.cancelled',
+                    orderId,
+                    status: dto.status,
+                    adminUserId,
+                    stockRestored: true,
+                });
+            }
+
+            // Create status history
+            await this.createStatusHistory(orderId, userUuid, dto.status, dto.adminNote);
+        });
+
         return this.orderRepository.findOne({
             where: { id: orderId },
             relations: [
@@ -984,6 +1239,95 @@ export class OrderService {
         }
 
         return { success: true };
+    }
+
+    /**
+     * Cancel order by user with stock restoration
+     * 
+     * Implements UC07.3: User cancels order and stock is restored
+     * 
+     * @param orderId Order ID
+     * @param userId User ID
+     * @returns Success indicator
+     * @throws apiBadRequest if order cannot be cancelled (wrong state)
+     */
+    async cancelOrder(
+        orderId: number,
+        userId: string,
+    ): Promise<{ success: boolean; message: string }> {
+        const order = await this.orderRepository
+            .createQueryBuilder('order')
+            .leftJoinAndSelect('order.user', 'user')
+            .leftJoinAndSelect('order.orderItems', 'orderItems')
+            .where('order.id = :orderId', { orderId })
+            .getOne();
+
+        if (!order) {
+            apiNotFound('errors.order.notFound');
+        }
+
+        // Verify ownership (unless guest)
+        if (!this.guestService.isGuestUserId(userId)) {
+            const userUuid = await this.getUserUuid(userId);
+            if (order.userId !== userUuid) {
+                apiBadRequest('errors.order.notYours');
+            }
+        } else {
+            await this.guestService.assertGuestOwnsCartOrder(userId, orderId);
+        }
+
+        // Validate state transition
+        if (!canTransition(order.status, OrderStatus.CANCELLED)) {
+            this.logger.warn({
+                msg: 'order.cannotCancel',
+                orderId,
+                status: order.status,
+                userId,
+            });
+            apiBadRequest('errors.order.cannotCancelStatus', {
+                status: order.status,
+            });
+        }
+
+        const userUuid = await this.getUserUuid(userId);
+
+        // Use transaction for atomicity
+        await this.dataSource.transaction(async (manager) => {
+            // Update order status
+            await manager.update(Order, { id: orderId }, {
+                status: OrderStatus.CANCELLED,
+                cancelledAt: new Date(),
+            });
+
+            // Restore stock
+            if (order.orderItems && order.orderItems.length > 0) {
+                await this.restoreStock(order);
+            }
+
+            // UC07.3: give back the coupon usage slot if this order's
+            // payment had already completed before the user cancelled it.
+            await this.restoreCouponUsage(order, manager);
+
+            // Create status history
+            await this.createStatusHistory(
+                orderId,
+                userUuid,
+                OrderStatus.CANCELLED,
+                'Cancelled by user',
+            );
+        });
+
+        this.logger.log({
+            msg: 'order.cancelledByUser',
+            orderId,
+            userId,
+            itemCount: order.orderItems?.length || 0,
+        });
+
+        return {
+            success: true,
+            message: 'Order cancelled successfully. Stock has been restored.',
+        };
     }
 
     async applyCoupon(

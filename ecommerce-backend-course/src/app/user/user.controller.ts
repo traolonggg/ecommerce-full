@@ -68,18 +68,27 @@ export class UserController {
     async updateRole(
         @Param('id') id: string,
         @Body() dto: UpdateUserRoleDto,
+        @Req() req: any,
     ) {
+        // UC11.3 exception flow: admin cannot demote their own account
+        if (req.user?.id === id) {
+            apiBadRequest('errors.user.cannotModifySelf');
+        }
         return this.userService.updateUserRole(id, dto.role);
     }
 
     @Delete(':id')
     @ApiOperation({
-        summary: 'Xoá người dùng (Admin only)',
+        summary: 'Khoá (xoá mềm) người dùng (Admin only)',
         operationId: 'user_delete',
     })
     @HttpCode(HttpStatus.OK)
     @RequireRoles(UserRole.ADMIN)
-    async deleteUser(@Param('id') id: string) {
+    async deleteUser(@Param('id') id: string, @Req() req: any) {
+        // UC11.3 exception flow: admin cannot lock their own account
+        if (req.user?.id === id) {
+            apiBadRequest('errors.user.cannotModifySelf');
+        }
         return this.userService.deleteUser(id);
     }
 }

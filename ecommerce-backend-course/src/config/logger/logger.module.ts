@@ -29,12 +29,26 @@ import { LoggerModule } from 'nestjs-pino';
                             res.setHeader('x-request-id', id as string);
                             return id;
                         },
+                        serializers: {
+                            req: (req: any) => {
+                                req.body = req.raw.body;
+                                return req;
+                            },
+                        },
                         redact: {
                             paths: [
                                 'req.headers.authorization',
                                 'req.headers.cookie',
                                 'req.body.password',
+                                'req.body.currentPassword',
+                                'req.body.newPassword',
+                                'req.body.confirmPassword',
                                 'res.headers["set-cookie"]',
+                                '*.password',
+                                '*.token',
+                                '*.accessToken',
+                                '*.refreshToken',
+                                '*.sessionToken',
                             ],
                             censor: '[REDACTED]',
                         },

@@ -5,6 +5,7 @@ import { ConfigService } from '@nestjs/config';
 import { AppModule } from './app.module';
 import { setupApp } from './bootstrap/setup-app';
 import { setupSwagger } from './bootstrap/setup-swagger';
+import { ProductionConfigGuard } from './config/production-config.guard';
 
 async function bootstrap(): Promise<void> {
     const app = await NestFactory.create<NestExpressApplication>(AppModule, {
@@ -14,6 +15,17 @@ async function bootstrap(): Promise<void> {
     app.useLogger(app.get(Logger));
     const logger = app.get(Logger);
     const config = app.get(ConfigService);
+
+    // Must run before `app.listen` so a missing production secret halts
+    // startup with no open port. Throws `MissingProductionSecretsError`,
+    // which propagates to the `bootstrap().catch(...)` handler below.
+    ProductionConfigGuard.assert(config);
+
+    // Separate check (not folded into `assert`): rejects a personal/free
+    // email account (e.g. Gmail) as the production SMTP sender. Throws
+    // `PersonalEmailProviderError`, which also propagates to the
+    // `bootstrap().catch(...)` handler below.
+    ProductionConfigGuard.assertEmailProviderIsNotPersonal(config);
 
     setupApp(app, config);
     setupSwagger(app, config);

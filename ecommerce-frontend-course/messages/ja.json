@@ -158,7 +158,13 @@
     "quantity": "数量:",
     "product": "商品",
     "loadError": "注文情報を読み込めません",
-    "notFound": "注文が見つかりません"
+    "notFound": "注文が見つかりません",
+    "cancelOrder": "注文をキャンセル",
+    "cancelOrderConfirmTitle": "この注文をキャンセルしますか？",
+    "cancelOrderConfirmDesc": "注文はキャンセル済みになり、在庫が復元されます。この操作は元に戻せません。",
+    "cancelling": "キャンセル中...",
+    "cancelSuccess": "注文を正常にキャンセルしました",
+    "cancelError": "注文をキャンセルできませんでした"
   },
   "account": {
     "breadcrumb": "アカウント",

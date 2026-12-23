@@ -127,6 +127,19 @@ export const useDeleteOrderItem = () => {
   });
 };
 
+export const useCancelOrder = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (orderId: number) => orderService.cancelOrder(orderId),
+    onSuccess: (_result, orderId) => {
+      queryClient.invalidateQueries({ queryKey: ['order', orderId] });
+      queryClient.invalidateQueries({ queryKey: ['order', 'detailed', orderId] });
+      queryClient.invalidateQueries({ queryKey: ['cart'] });
+      queryClient.invalidateQueries({ queryKey: ['orders'] });
+    },
+  });
+};
+
 export const useApplyCoupon = () => {
   const queryClient = useQueryClient();
   return useMutation({

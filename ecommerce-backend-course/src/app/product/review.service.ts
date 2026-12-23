@@ -14,7 +14,7 @@ import { CreateReviewDto } from './dto/create-review.dto';
 import { UpdateReviewDto } from './dto/update-review.dto';
 import { QueryReviewDto } from './dto/query-review.dto';
 import { apiNotFound, apiBadRequest } from '../../shared/helpers/api-i18n';
-import { OrderStatus, PaymentStatus, UserRole } from '../../shared/types/enums';
+import { OrderStatus, UserRole } from '../../shared/types/enums';
 
 @Injectable()
 export class ReviewService {
@@ -40,16 +40,20 @@ export class ReviewService {
         userUuid: string,
         productId: number,
     ): Promise<boolean> {
+        // UC08.1 (BR-06): chỉ cho phép đánh giá khi đơn hàng đã giao thành
+        // công (DELIVERED) hoặc đã hoàn tất (COMPLETED, trạng thái sau
+        // DELIVERED trong state machine) — không cho đánh giá khi đơn mới
+        // PENDING/CONFIRMED/PROCESSING/SHIPPING dù đã thanh toán.
         const count = await this.orderRepository
             .createQueryBuilder('order')
             .innerJoin('order.orderItems', 'item')
             .where('order.userId = :userUuid', { userUuid })
             .andWhere('item.productId = :productId', { productId })
-            .andWhere('order.paymentStatus = :paymentStatus', {
-                paymentStatus: PaymentStatus.PAID,
-            })
-            .andWhere('order.status NOT IN (:...cancelledStatuses)', {
-                cancelledStatuses: [OrderStatus.CANCELLED],
+            .andWhere('order.status IN (:...deliveredStatuses)', {
+                deliveredStatuses: [
+                    OrderStatus.DELIVERED,
+                    OrderStatus.COMPLETED,
+                ],
             })
             .getCount();
         return count > 0;

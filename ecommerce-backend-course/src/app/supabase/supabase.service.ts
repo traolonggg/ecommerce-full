@@ -9,16 +9,23 @@ export class SupabaseService {
 
     constructor(private configService: ConfigService) {
         const supabaseUrl = this.configService.get<string>('SUPABASE_URL');
-        const supabaseKey = this.configService.get<string>('SUPABASE_ANON_KEY');
+        // Prefer the server-only service-role key (bypasses storage RLS,
+        // required for upload/delete). Falls back to the public anon key
+        // for read-only setups where RLS allows it.
+        const supabaseKey =
+            this.configService.get<string>('SUPABASE_SERVICE_ROLE_KEY') ||
+            this.configService.get<string>('SUPABASE_ANON_KEY');
 
         if (!supabaseUrl || !supabaseKey) {
             this.logger.warn(
-                'Supabase integration disabled: SUPABASE_URL / SUPABASE_ANON_KEY not configured',
+                'Supabase integration disabled: SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY (or SUPABASE_ANON_KEY) not configured',
             );
             return;
         }
 
-        this.supabase = createClient(supabaseUrl, supabaseKey);
+        this.supabase = createClient(supabaseUrl, supabaseKey, {
+            auth: { persistSession: false },
+        });
     }
 
     getBucketName(): string {

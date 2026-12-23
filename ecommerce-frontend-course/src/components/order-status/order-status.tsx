@@ -1,14 +1,25 @@
 'use client';
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Package, Truck, CheckCircle2, Clock, ArrowLeft } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Package, Truck, CheckCircle2, Clock, ArrowLeft, Loader2, Ban } from "lucide-react";
 import Link from "next/link";
-import { useOrderDetailed } from "@/hooks/use-orders";
+import { useOrderDetailed, useCancelOrder } from "@/hooks/use-orders";
 import { parseMoney } from "@/lib/product/product-price";
 import { resolveOrderLineImageUrl } from "@/lib/product/order-line-image";
 import type { Locale } from "@/i18n/config";
@@ -23,6 +34,10 @@ const ORDER_STATUS_MAP: Record<string, OrderStatus> = {
   pending: "pending", confirmed: "confirmed", processing: "processing",
   shipping: "shipping", delivered: "delivered", cancelled: "cancelled",
 };
+
+// Khớp VALID_TRANSITIONS ở backend (order-state-machine.ts): chỉ các trạng
+// thái này mới được phép chuyển sang CANCELLED.
+const CANCELLABLE_STATUSES: OrderStatus[] = ["pending", "confirmed", "processing", "shipping"];
 
 function getStatusBadgeVariant(status: OrderStatus): string {
   const map: Record<OrderStatus, string> = {
@@ -45,6 +60,8 @@ export function OrderStatus({ orderId }: OrderStatusProps) {
   const router = useRouter();
 
   const { data: response, isLoading, error } = useOrderDetailed(orderId);
+  const cancelMutation = useCancelOrder();
+  const [showCancelDialog, setShowCancelDialog] = useState(false);
 
   const steps: OrderStatusStep[] = useMemo(() => [
     { id: "pending", label: t("pending"), description: t("pendingDesc"), icon: <Clock className="h-5 w-5" /> },
@@ -84,6 +101,20 @@ export function OrderStatus({ orderId }: OrderStatusProps) {
     if (!orderData) return 0;
     return steps.findIndex(s => s.id === orderData.status);
   }, [orderData, steps]);
+
+  const canCancel = Boolean(orderData && CANCELLABLE_STATUSES.includes(orderData.status));
+
+  const handleCancelOrder = async () => {
+    if (!orderData) return;
+    try {
+      await cancelMutation.mutateAsync(parseInt(orderData.id, 10));
+      toast.success(t("cancelSuccess"));
+      setShowCancelDialog(false);
+    } catch (err) {
+      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      toast.error(typeof msg === "string" ? msg : t("cancelError"));
+    }
+  };
 
   if (isLoading) {
     return (
@@ -125,10 +156,45 @@ export function OrderStatus({ orderId }: OrderStatusProps) {
             <h1 className="page-title-lg">{t("title")}</h1>
             <p className="text-muted-foreground mt-2">{t("orderId")} <span className="font-semibold">{orderData.id}</span></p>
           </div>
-          <Badge className={`${getStatusBadgeVariant(orderData.status)} text-lg px-4 py-2`}>
-            {steps.find(s => s.id === orderData.status)?.label}
-          </Badge>
+          <div className="flex items-center gap-3">
+            <Badge className={`${getStatusBadgeVariant(orderData.status)} text-lg px-4 py-2`}>
+              {steps.find(s => s.id === orderData.status)?.label}
+            </Badge>
+            {canCancel && (
+              <Button
+                variant="outline"
+                className="text-destructive border-destructive hover:bg-destructive/10"
+                onClick={() => setShowCancelDialog(true)}
+              >
+                <Ban className="h-4 w-4 mr-2" />
+                {t("cancelOrder")}
+              </Button>
+            )}
+          </div>
         </div>
+
+        <AlertDialog open={showCancelDialog} onOpenChange={setShowCancelDialog}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>{t("cancelOrderConfirmTitle")}</AlertDialogTitle>
+              <AlertDialogDescription>{t("cancelOrderConfirmDesc")}</AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel disabled={cancelMutation.isPending}>{tCommon("cancel")}</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={(e) => { e.preventDefault(); void handleCancelOrder(); }}
+                disabled={cancelMutation.isPending}
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              >
+                {cancelMutation.isPending ? (
+                  <><Loader2 className="h-4 w-4 mr-2 animate-spin" />{t("cancelling")}</>
+                ) : (
+                  t("cancelOrder")
+                )}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
 
         <div className="detail-grid">
           <div className="detail-main">

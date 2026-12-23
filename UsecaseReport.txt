@@ -1,0 +1,547 @@
+2.2.2. Các biểu đồ use case chi tiết (UC01 – UC13)
+Để làm rõ cấu trúc bên trong từng nghiệp vụ, mỗi phân hệ từ UC01 đến UC13 dưới đây đều được mô hình hóa bằng một biểu đồ use case chi tiết riêng biệt (thể hiện trực tiếp các ca sử dụng con tương tác với tác nhân mà không lặp lại ca sử dụng tổng quát) đi kèm bảng đặc tả kịch bản chi tiết cho từng ca sử dụng con tương ứng ở mục 2.2.3.
+2.2.2.1. Biểu đồ chi tiết của use case “Duyệt và tìm kiếm sản phẩm”
+ 
+Hình 2.2: Biểu đồ chi tiết của use case “Duyệt và tìm kiếm sản phẩm”
+2.2.2.2. Biểu đồ chi tiết của use case “Đăng ký, xác thực OTP và đăng nhập”
+ 
+Hình 2.3: Biểu đồ chi tiết của use case “Đăng ký, xác thực OTP và đăng nhập”
+2.2.2.3. Biểu đồ chi tiết của use case “Quản lý giỏ hàng và đồng bộ dữ liệu”
+ 
+Hình 2.4: Biểu đồ chi tiết của use case “Quản lý giỏ hàng và đồng bộ dữ liệu”
+2.2.2.4. Biểu đồ chi tiết của use case “Quản lý hồ sơ cá nhân và sổ địa chỉ”
+ 
+Hình 2.5: Biểu đồ chi tiết của use case “Quản lý hồ sơ cá nhân và sổ địa chỉ”
+2.2.2.5. Biểu đồ chi tiết của use case “Kiểm tra và áp dụng mã giảm giá”
+ 
+Hình 2.6: Biểu đồ chi tiết của use case “Kiểm tra và áp dụng mã giảm giá”
+2.2.2.6. Biểu đồ chi tiết của use case “Khởi tạo đơn hàng và thanh toán”
+ 
+Hình 2.7: Biểu đồ chi tiết của use case “Khởi tạo đơn hàng và thanh toán”
+2.2.2.7. Biểu đồ chi tiết của use case “Theo dõi lịch sử và hủy đơn hàng cá nhân”
+ 
+Hình 2.8: Biểu đồ chi tiết của use case “Theo dõi lịch sử và hủy đơn hàng cá nhân”
+2.2.2.8. Biểu đồ chi tiết của use case “Đánh giá sản phẩm đã mua”
+ 
+Hình 2.9: Biểu đồ chi tiết của use case “Đánh giá sản phẩm đã mua”
+2.2.2.9. Biểu đồ chi tiết của use case “Quản lý danh mục và sản phẩm”
+ 
+Hình 2.10: Biểu đồ chi tiết của use case “Quản lý danh mục và sản phẩm”
+2.2.2.10. Biểu đồ chi tiết của use case “Quản lý chiến dịch mã giảm giá”
+ 
+Hình 2.11: Biểu đồ chi tiết của use case “Quản lý chiến dịch mã giảm giá”
+2.2.2.11. Biểu đồ chi tiết của use case “Xử lý vận đơn và quản lý người dùng”
+ 
+Hình 2.12: Biểu đồ chi tiết của use case “Xử lý vận đơn và quản lý người dùng”
+2.2.2.12. Biểu đồ chi tiết của use case “Thống kê doanh thu và kiểm duyệt đánh giá”
+ 
+Hình 2.13: Biểu đồ chi tiết của use case “Thống kê doanh thu và kiểm duyệt đánh giá”
+2.2.2.13. Biểu đồ chi tiết của use case “Đối soát giao dịch tự động qua Webhook PayOS”
+ 
+Hình 2.14: Biểu đồ chi tiết của use case “Đối soát giao dịch tự động qua Webhook PayOS”
+2.2.3. Đặc tả chi tiết các use case con (mức lá)
+Tuân thủ nguyên tắc chỉ đặc tả các ca sử dụng mức lá (không phân rã tiếp và không lặp lại các ca sử dụng tổng quát có chứa ca sử dụng con), dưới đây là 39 bảng đặc tả kịch bản chi tiết tương ứng với 39 ca sử dụng con được thể hiện trên 13 biểu đồ chi tiết ở mục 2.2.2:
+2.2.3.1.1. Đặc tả use case “Truy vấn tìm kiếm toàn văn Elasticsearch” (UC01.1)
+Bảng 2.2: Đặc tả chi tiết Use Case UC01.1 – Truy vấn tìm kiếm toàn văn Elasticsearch
+Thuộc tính	Nội dung đặc tả
+Mã & Tên Use Case	UC01.1 – Truy vấn tìm kiếm toàn văn Elasticsearch
+Tác nhân	Khách vãng lai (Guest), Khách hàng (Customer)
+Mô tả tóm tắt	Cho phép người dùng nhập từ khóa để tìm kiếm sản phẩm nhanh chóng theo tên, mô tả và danh mục thông qua chỉ mục Elasticsearch.
+Điều kiện tiên quyết	Dữ liệu sản phẩm trên PostgreSQL đã được đồng bộ sang chỉ mục products của Elasticsearch.
+Luồng sự kiện chính	1. Người dùng nhập từ khóa tìm kiếm vào thanh tìm kiếm trên giao diện Storefront.
+2. Client gửi yêu cầu GET /api/v1/elk-product/search?q=... tới máy chủ NestJS.
+3. Backend kiểm tra bộ nhớ đệm Redis theo khóa elk:product:{hash_params}; nếu Cache MISS, thực thi truy vấn bool query kết hợp multi_match (fuzziness: 'AUTO', boost tên sản phẩm) trên Elasticsearch.
+4. Elasticsearch trả về danh sách sản phẩm khớp điều kiện kèm điểm liên quan; Backend lưu đệm Redis (TTL 120s) và trả dữ liệu cho Client hiển thị.
+Luồng ngoại lệ	Không tìm thấy sản phẩm khớp từ khóa: hệ thống trả về danh sách rỗng và hiển thị gợi ý điều chỉnh từ khóa tìm kiếm.
+Dịch vụ Elasticsearch tạm thời gián đoạn: hệ thống ghi log lỗi và chuyển sang truy vấn dự phòng trên PostgreSQL.
+2.2.3.1.2. Đặc tả use case “Lọc đa tiêu chí theo danh mục và giá” (UC01.2)
+Bảng 2.3: Đặc tả chi tiết Use Case UC01.2 – Lọc đa tiêu chí theo danh mục và giá
+Thuộc tính	Nội dung đặc tả
+Mã & Tên Use Case	UC01.2 – Lọc đa tiêu chí theo danh mục và giá
+Tác nhân	Khách vãng lai (Guest), Khách hàng (Customer)
+Mô tả tóm tắt	Cho phép người dùng thu hẹp kết quả tìm kiếm hoặc danh sách sản phẩm theo danh mục, khoảng giá (tối thiểu – tối đa) và tiêu chí sắp xếp.
+Điều kiện tiên quyết	Hệ thống có sẵn danh mục sản phẩm và dữ liệu giá bán hợp lệ.
+Luồng sự kiện chính	1. Trên trang danh mục/tìm kiếm, người dùng chọn danh mục, nhập khoảng giá (minPrice, maxPrice) hoặc chọn tiêu chí sắp xếp (giá tăng/giảm dần, mới nhất).
+2. Client gửi yêu cầu GET /api/v1/elk-product/search kèm các tham số categoryId, minPrice, maxPrice, sort, page, limit.
+3. Backend áp dụng mệnh đề filter range/term trên Elasticsearch và phân trang kết quả.
+4. Giao diện cập nhật danh sách sản phẩm thỏa mãn đồng thời các điều kiện lọc.
+Luồng ngoại lệ	Giá tối thiểu lớn hơn giá tối đa (minPrice > maxPrice): Client hoặc ValidationPipe từ chối tham số và yêu cầu nhập lại khoảng giá hợp lệ.
+Không có sản phẩm nào trong khoảng giá đã chọn: hiển thị thông báo không có sản phẩm phù hợp.
+2.2.3.1.3. Đặc tả use case “Xem chi tiết, biến thể SKU và mô hình 3D/360°” (UC01.3)
+Bảng 2.4: Đặc tả chi tiết Use Case UC01.3 – Xem chi tiết, biến thể SKU và mô hình 3D/360°
+Thuộc tính	Nội dung đặc tả
+Mã & Tên Use Case	UC01.3 – Xem chi tiết, biến thể SKU và mô hình 3D/360°
+Tác nhân	Khách vãng lai (Guest), Khách hàng (Customer)
+Mô tả tóm tắt	Cho phép người dùng xem thông tin chi tiết sản phẩm, lựa chọn từng biến thể SKU (màu sắc, dung lượng/kích thước), kiểm tra tồn kho, xem đánh giá và tương tác mô hình 3D/360°.
+Điều kiện tiên quyết	Sản phẩm tồn tại trong cơ sở dữ liệu và đang ở trạng thái hiển thị kinh doanh.
+Luồng sự kiện chính	1. Người dùng nhấp vào một sản phẩm trên danh sách.
+2. Client gọi GET /api/v1/product/:id để tải thông số kỹ thuật, danh sách biến thể SKU, giá bán, số lượng tồn kho, tệp mô hình 3D/ảnh 360° và danh sách đánh giá đã duyệt.
+3. Người dùng chọn biến thể cụ thể; giao diện cập nhật đơn giá và trạng thái còn hàng tương ứng.
+4. Nếu sản phẩm có dữ liệu 3D/360°, người dùng mở chế độ xem tương tác để xoay, phóng to/thu nhỏ sản phẩm bằng Three.js / Photo Sphere Viewer.
+Luồng ngoại lệ	Đường dẫn hoặc mã sản phẩm không tồn tại: Backend trả về HTTP 404 Not Found và giao diện điều hướng sang trang báo lỗi.
+Biến thể có tồn kho bằng 0: vô hiệu hóa nút thêm vào giỏ hàng và hiển thị nhãn 'Hết hàng'.
+2.2.3.2.1. Đặc tả use case “Đăng ký tài khoản và xác thực OTP qua Email” (UC02.1)
+Bảng 2.5: Đặc tả chi tiết Use Case UC02.1 – Đăng ký tài khoản và xác thực OTP qua Email
+Thuộc tính	Nội dung đặc tả
+Mã & Tên Use Case	UC02.1 – Đăng ký tài khoản và xác thực OTP qua Email
+Tác nhân	Khách vãng lai (Guest), Dịch vụ Email (Nodemailer)
+Mô tả tóm tắt	Cho phép người dùng mới tạo tài khoản bằng họ tên, email, mật khẩu và kích hoạt tài khoản thông qua mã/liên kết xác thực OTP gửi về email.
+Điều kiện tiên quyết	Địa chỉ email đăng ký hợp lệ và chưa tồn tại trong hệ thống.
+Luồng sự kiện chính	1. Người dùng nhập họ tên, email, mật khẩu tại trang đăng ký và gửi POST /api/auth/sign-up/email (Better Auth).
+2. Backend kiểm tra tính duy nhất của email, băm mật khẩu bằng bcrypt, lưu bản ghi user với trạng thái emailVerified = false và tạo mã xác thực.
+3. Hệ thống kích hoạt Nodemailer gửi email chứa liên kết/mã OTP xác thực tới hộp thư người dùng.
+4. Người dùng nhấp liên kết hoặc nhập mã OTP gọi GET /api/v1/auth/verify-email; Backend xác minh hợp lệ và cập nhật emailVerified = true.
+Luồng ngoại lệ	Email đã được đăng ký trước đó hoặc mật khẩu không đạt độ phức tạp: trả về HTTP 400 Bad Request.
+Mã OTP không chính xác hoặc đã hết hạn: từ chối kích hoạt và cho phép yêu cầu gửi lại email xác thực.
+2.2.3.2.2. Đặc tả use case “Đăng nhập Email/Mật khẩu hoặc Google OAuth” (UC02.2)
+Bảng 2.6: Đặc tả chi tiết Use Case UC02.2 – Đăng nhập Email/Mật khẩu hoặc Google OAuth
+Thuộc tính	Nội dung đặc tả
+Mã & Tên Use Case	UC02.2 – Đăng nhập Email/Mật khẩu hoặc Google OAuth
+Tác nhân	Khách vãng lai (Guest), Khách hàng (Customer), Quản trị viên (Admin)
+Mô tả tóm tắt	Cho phép người dùng xác thực danh tính bằng Email/Mật khẩu hoặc tài khoản Google OAuth để khởi tạo phiên làm việc (Session/Cookie).
+Điều kiện tiên quyết	Tài khoản đã được đăng ký, kích hoạt và đang ở trạng thái hoạt động (is_active = true).
+Luồng sự kiện chính	1. Người dùng chọn đăng nhập qua biểu mẫu Email/Mật khẩu (POST /api/auth/sign-in/email) hoặc nhấn 'Tiếp tục với Google' (luồng OAuth 2.0).
+2. Backend đối chiếu thông tin xác thực (so khớp hash bcrypt hoặc xác minh token từ Google) và kiểm tra trạng thái tài khoản.
+3. Better Auth khởi tạo bản ghi phiên trong bảng session, thiết lập HTTP-only Session Cookie trên trình duyệt.
+4. Client gọi GET /api/v1/auth/me để lấy thông tin hồ sơ, vai trò (role) và điều hướng về trang chủ hoặc trang quản trị.
+Luồng ngoại lệ	Sai email hoặc mật khẩu: trả về HTTP 401 Unauthorized.
+Tài khoản đã bị quản trị viên khóa hoặc xóa mềm (deletedAt != null): từ chối đăng nhập với mã HTTP 403 Forbidden.
+2.2.3.2.3. Đặc tả use case “Làm mới Token và khôi phục mật khẩu” (UC02.3)
+Bảng 2.7: Đặc tả chi tiết Use Case UC02.3 – Làm mới Token và khôi phục mật khẩu
+Thuộc tính	Nội dung đặc tả
+Mã & Tên Use Case	UC02.3 – Làm mới Token và khôi phục mật khẩu
+Tác nhân	Khách vãng lai (Guest), Khách hàng (Customer), Dịch vụ Email (Nodemailer)
+Mô tả tóm tắt	Cho phép hệ thống gia hạn phiên làm việc hợp lệ và hỗ trợ người dùng đặt lại mật khẩu mới qua email khi quên mật khẩu.
+Điều kiện tiên quyết	Email yêu cầu khôi phục mật khẩu đã tồn tại trong bảng user.
+Luồng sự kiện chính	1. Khi phiên làm việc gần hết hạn, Client gọi GET /api/v1/auth/session hoặc GET /api/v1/auth/check để kiểm tra và gia hạn phiên hợp lệ.
+2. Trường hợp quên mật khẩu, người dùng truy cập /auth/forgot-password, nhập email đăng ký.
+3. Backend sinh token đặt lại mật khẩu có thời hạn ngắn và gửi qua Nodemailer.
+4. Người dùng mở liên kết tới /auth/reset-password, nhập mật khẩu mới; Backend xác thực token, cập nhật hash mật khẩu mới và vô hiệu hóa các phiên đăng nhập cũ.
+Luồng ngoại lệ	Email không tồn tại trong hệ thống: trả về thông báo trung tính nhằm tránh rò rỉ thông tin tài khoản.
+Token đặt lại mật khẩu đã hết hạn hoặc đã sử dụng: trả về HTTP 400 Bad Request.
+2.2.3.3.1. Đặc tả use case “Thêm biến thể sản phẩm vào giỏ hàng” (UC03.1)
+Bảng 2.8: Đặc tả chi tiết Use Case UC03.1 – Thêm biến thể sản phẩm vào giỏ hàng
+Thuộc tính	Nội dung đặc tả
+Mã & Tên Use Case	UC03.1 – Thêm biến thể sản phẩm vào giỏ hàng
+Tác nhân	Khách vãng lai (Guest), Khách hàng (Customer)
+Mô tả tóm tắt	Cho phép người dùng thêm một biến thể sản phẩm (SKU) với số lượng mong muốn vào giỏ hàng cục bộ hoặc giỏ hàng trên máy chủ.
+Điều kiện tiên quyết	Biến thể sản phẩm đang kinh doanh và có số lượng tồn kho lớn hơn 0.
+Luồng sự kiện chính	1. Tại trang chi tiết sản phẩm, người dùng chọn biến thể (màu sắc, kích thước), số lượng và nhấn 'Thêm vào giỏ hàng'.
+2. Nếu là Khách vãng lai (Guest), React Context lưu thông tin biến thể vào LocalStorage (hoặc khởi tạo phiên tạm qua POST /api/v1/auth/guest).
+3. Nếu là Khách hàng đã đăng nhập, Client gọi POST /api/v1/orders/cart; Backend kiểm tra tồn kho khả dụng trên PostgreSQL và thêm/cộng dồn vào bảng cart_items.
+4. Giao diện cập nhật biểu tượng số lượng sản phẩm trên giỏ hàng và hiển thị thông báo thành công.
+Luồng ngoại lệ	Số lượng thêm vào cộng với số lượng đã có trong giỏ vượt quá tồn kho thực tế của SKU: hệ thống tự động giới hạn bằng mức tồn kho tối đa hiện có và cảnh báo người dùng.
+2.2.3.3.2. Đặc tả use case “Cập nhật số lượng hoặc xóa mục hàng” (UC03.2)
+Bảng 2.9: Đặc tả chi tiết Use Case UC03.2 – Cập nhật số lượng hoặc xóa mục hàng
+Thuộc tính	Nội dung đặc tả
+Mã & Tên Use Case	UC03.2 – Cập nhật số lượng hoặc xóa mục hàng
+Tác nhân	Khách vãng lai (Guest), Khách hàng (Customer)
+Mô tả tóm tắt	Cho phép người dùng tăng/giảm số lượng mua hoặc xóa bỏ từng dòng sản phẩm khỏi giỏ hàng và tự động tính lại tổng tạm tính.
+Điều kiện tiên quyết	Giỏ hàng hiện có ít nhất 01 mục hàng.
+Luồng sự kiện chính	1. Người dùng mở trang Giỏ hàng (/product/shopcart).
+2. Người dùng nhấn nút tăng (+), giảm (-) số lượng hoặc nhấn biểu tượng xóa trên một mục hàng.
+3. Đối với Guest, trạng thái được cập nhật trực tiếp trong LocalStorage; đối với Customer, Client gọi API cập nhật/xóa bản ghi tương ứng trong bảng cart_items.
+4. Hệ thống kiểm tra lại tồn kho và tính toán lại tổng tiền tạm tính (subtotal) của giỏ hàng.
+Luồng ngoại lệ	Giảm số lượng về 0: hệ thống hiển thị xác nhận xóa sản phẩm khỏi giỏ hàng.
+Sản phẩm vừa bị quản trị viên ngừng kinh doanh hoặc hết hàng trong lúc thao tác: đánh dấu cảnh báo và loại khỏi danh sách thanh toán.
+2.2.3.3.3. Đặc tả use case “Đồng bộ giỏ hàng tạm lên PostgreSQL khi đăng nhập” (UC03.3)
+Bảng 2.10: Đặc tả chi tiết Use Case UC03.3 – Đồng bộ giỏ hàng tạm lên PostgreSQL khi đăng nhập
+Thuộc tính	Nội dung đặc tả
+Mã & Tên Use Case	UC03.3 – Đồng bộ giỏ hàng tạm lên PostgreSQL khi đăng nhập
+Tác nhân	Khách hàng (Customer)
+Mô tả tóm tắt	Tự động hợp nhất các sản phẩm khách vãng lai đã chọn lưu trong LocalStorage vào giỏ hàng tài khoản trên PostgreSQL ngay sau khi đăng nhập thành công.
+Điều kiện tiên quyết	Trình duyệt có dữ liệu giỏ hàng tạm trong LocalStorage và người dùng vừa hoàn tất đăng nhập tài khoản Customer.
+Luồng sự kiện chính	1. Ngay sau khi sự kiện đăng nhập thành công, Client kiểm tra dữ liệu giỏ hàng tạm trong LocalStorage.
+2. Nếu có dữ liệu, Client gửi danh sách biến thể và số lượng lên Backend qua POST /api/v1/orders/cart.
+3. Backend thực hiện đối chiếu với bảng cart_items hiện có của tài khoản trên PostgreSQL, cộng dồn số lượng các SKU trùng lặp và giới hạn theo tồn kho thực tế.
+4. Sau khi đồng bộ hoàn tất, Client xóa dữ liệu giỏ hàng tạm ở LocalStorage và tải lại giỏ hàng chuẩn từ máy chủ.
+Luồng ngoại lệ	Một số biến thể trong giỏ tạm đã hết hàng hoặc vượt tổng tồn kho sau khi cộng dồn: hệ thống tự động điều chỉnh về mức tồn kho khả dụng và thông báo trên giao diện.
+2.2.3.4.1. Đặc tả use case “Cập nhật thông tin cá nhân và đổi mật khẩu” (UC04.1)
+Bảng 2.11: Đặc tả chi tiết Use Case UC04.1 – Cập nhật thông tin cá nhân và đổi mật khẩu
+Thuộc tính	Nội dung đặc tả
+Mã & Tên Use Case	UC04.1 – Cập nhật thông tin cá nhân và đổi mật khẩu
+Tác nhân	Khách hàng (Customer)
+Mô tả tóm tắt	Cho phép khách hàng chỉnh sửa thông tin hồ sơ cá nhân (họ tên, số điện thoại, ảnh đại diện) và thay đổi mật khẩu đăng nhập.
+Điều kiện tiên quyết	Khách hàng đã đăng nhập và có phiên làm việc hợp lệ.
+Luồng sự kiện chính	1. Khách hàng truy cập trang Tài khoản cá nhân (/product/account).
+2. Tại thẻ thông tin hồ sơ, khách hàng cập nhật họ tên, số điện thoại và nhấn lưu; Client gửi yêu cầu cập nhật tới Backend để lưu vào bảng user.
+3. Khi đổi mật khẩu, khách hàng nhập mật khẩu hiện tại và mật khẩu mới; Backend xác minh mật khẩu cũ bằng bcrypt, mã hóa mật khẩu mới và cập nhật vào bảng account.
+Luồng ngoại lệ	Mật khẩu hiện tại không chính xác hoặc mật khẩu mới không đạt chuẩn bảo mật: trả về HTTP 400 Bad Request.
+Số điện thoại sai định dạng: ValidationPipe từ chối và báo lỗi chi tiết.
+2.2.3.4.2. Đặc tả use case “Thêm, sửa, xóa địa chỉ nhận hàng” (UC04.2)
+Bảng 2.12: Đặc tả chi tiết Use Case UC04.2 – Thêm, sửa, xóa địa chỉ nhận hàng
+Thuộc tính	Nội dung đặc tả
+Mã & Tên Use Case	UC04.2 – Thêm, sửa, xóa địa chỉ nhận hàng
+Tác nhân	Khách hàng (Customer)
+Mô tả tóm tắt	Cho phép khách hàng quản lý danh sách nhiều địa chỉ giao hàng (thêm mới, chỉnh sửa hoặc xóa địa chỉ không còn sử dụng) trong sổ địa chỉ.
+Điều kiện tiên quyết	Khách hàng đã đăng nhập và có phiên làm việc hợp lệ.
+Luồng sự kiện chính	1. Khách hàng mở mục 'Sổ địa chỉ' trong trang tài khoản.
+2. Khi thêm mới hoặc chỉnh sửa, khách hàng nhập họ tên người nhận, số điện thoại, Tỉnh/Thành phố, Quận/Huyện, Phường/Xã và địa chỉ chi tiết.
+3. Client gửi yêu cầu POST /api/v1/addresses (hoặc PATCH/DELETE theo id địa chỉ); Backend kiểm tra quyền sở hữu user_id và lưu thay đổi vào bảng addresses.
+4. Giao diện cập nhật danh sách sổ địa chỉ mới nhất.
+Luồng ngoại lệ	Thiếu thông tin hành chính bắt buộc hoặc số điện thoại không hợp lệ: trả về HTTP 400 Bad Request.
+Khách hàng gửi yêu cầu sửa/xóa địa chỉ thuộc về tài khoản khác: từ chối với HTTP 403 Forbidden.
+2.2.3.4.3. Đặc tả use case “Thiết lập địa chỉ giao hàng mặc định” (UC04.3)
+Bảng 2.13: Đặc tả chi tiết Use Case UC04.3 – Thiết lập địa chỉ giao hàng mặc định
+Thuộc tính	Nội dung đặc tả
+Mã & Tên Use Case	UC04.3 – Thiết lập địa chỉ giao hàng mặc định
+Tác nhân	Khách hàng (Customer)
+Mô tả tóm tắt	Cho phép khách hàng chọn một địa chỉ trong sổ địa chỉ làm địa chỉ giao hàng mặc định để tự động điền sẵn khi đặt hàng.
+Điều kiện tiên quyết	Khách hàng đã đăng nhập và có ít nhất 01 địa chỉ trong bảng addresses.
+Luồng sự kiện chính	1. Tại danh sách sổ địa chỉ, khách hàng chọn thao tác 'Đặt làm mặc định' cho một địa chỉ cụ thể.
+2. Client gửi yêu cầu cập nhật địa chỉ mặc định tới Backend.
+3. Backend mở Database Transaction đặt is_default = false cho toàn bộ địa chỉ hiện có của user_id đó, sau đó đặt is_default = true cho địa chỉ được chọn.
+4. Commit Transaction và hiển thị nhãn 'Mặc định' trên địa chỉ tương ứng.
+Luồng ngoại lệ	Mã địa chỉ không tồn tại hoặc không thuộc quyền sở hữu của người dùng: Rollback giao dịch và trả về HTTP 404 / 403.
+2.2.3.5.1. Đặc tả use case “Nhập và kiểm tra điều kiện hợp lệ của mã giảm giá” (UC05.1)
+Bảng 2.14: Đặc tả chi tiết Use Case UC05.1 – Nhập và kiểm tra điều kiện hợp lệ của mã giảm giá
+Thuộc tính	Nội dung đặc tả
+Mã & Tên Use Case	UC05.1 – Nhập và kiểm tra điều kiện hợp lệ của mã giảm giá
+Tác nhân	Khách hàng (Customer)
+Mô tả tóm tắt	Kiểm tra tính hợp lệ của mã khuyến mãi do khách hàng nhập dựa trên trạng thái kích hoạt, thời gian hiệu lực, giới hạn lượt dùng và giá trị đơn hàng tối thiểu (quy tắc BR-02).
+Điều kiện tiên quyết	Khách hàng đang ở bước thanh toán (Checkout) và giỏ hàng có giá trị tạm tính > 0.
+Luồng sự kiện chính	1. Tại trang thanh toán (/product/payment), khách hàng nhập mã giảm giá và nhấn 'Áp dụng'.
+2. Client gửi POST /api/v1/coupons/validate kèm mã code và thông tin các mặt hàng trong giỏ.
+3. CouponService chuẩn hóa mã (trim, uppercase), truy vấn bảng coupons và kiểm tra lần lượt: is_active = true, valid_from ≤ now ≤ valid_until, used_count < usage_limit, lượt dùng của tài khoản < usage_limit_per_user và subtotal ≥ min_order_amount.
+4. Nếu tất cả điều kiện đều đạt, hệ thống chuyển sang tính toán mức chiết khấu.
+Luồng ngoại lệ	Mã không tồn tại, chưa đến ngày áp dụng, đã hết hạn hoặc đã hết lượt sử dụng: trả về HTTP 400 Bad Request kèm thông báo lý do cụ thể.
+Tổng tiền hàng chưa đạt mức tối thiểu min_order_amount: báo rõ số tiền còn thiếu để được áp dụng mã.
+2.2.3.5.2. Đặc tả use case “Tính toán mức chiết khấu (% có trần hoặc cố định)” (UC05.2)
+Bảng 2.15: Đặc tả chi tiết Use Case UC05.2 – Tính toán mức chiết khấu (% có trần hoặc cố định)
+Thuộc tính	Nội dung đặc tả
+Mã & Tên Use Case	UC05.2 – Tính toán mức chiết khấu (% có trần hoặc cố định)
+Tác nhân	Khách hàng (Customer)
+Mô tả tóm tắt	Tính toán chính xác số tiền được giảm giá và tổng thanh toán sau giảm giá theo loại khuyến mãi phần trăm có mức trần tối đa hoặc số tiền cố định (quy tắc BR-03).
+Điều kiện tiên quyết	Mã giảm giá đã vượt qua bước kiểm tra tính hợp lệ tại UC05.1.
+Luồng sự kiện chính	1. CouponService xác định loại giảm giá discount_type của mã hợp lệ.
+2. Nếu discount_type = 'PERCENTAGE': tính D_raw = (subtotal × discount_value) / 100, sau đó áp dụng trần tối đa D = min(D_raw, max_discount_amount) (nếu có max_discount_amount).
+3. Nếu discount_type = 'FIXED': tính D = discount_value.
+4. Áp dụng ràng buộc D = min(D, subtotal) để chống âm tiền thanh toán, sau đó trả về discount_amount và final_amount cho giao diện cập nhật.
+Luồng ngoại lệ	Số tiền giảm vượt quá giá trị đơn hàng: hệ thống tự động giới hạn mức giảm bằng đúng giá trị tiền hàng (subtotal), đảm bảo tiền hàng sau giảm không âm.
+2.2.3.5.3. Đặc tả use case “Gỡ bỏ hoặc thay đổi mã khuyến mãi” (UC05.3)
+Bảng 2.16: Đặc tả chi tiết Use Case UC05.3 – Gỡ bỏ hoặc thay đổi mã khuyến mãi
+Thuộc tính	Nội dung đặc tả
+Mã & Tên Use Case	UC05.3 – Gỡ bỏ hoặc thay đổi mã khuyến mãi
+Tác nhân	Khách hàng (Customer)
+Mô tả tóm tắt	Cho phép khách hàng hủy bỏ mã giảm giá đang áp dụng hoặc thay thế bằng một mã khuyến mãi khác trước khi xác nhận đặt hàng.
+Điều kiện tiên quyết	Đơn hàng nháp tại bước Checkout đang áp dụng một mã giảm giá.
+Luồng sự kiện chính	1. Tại khu vực tóm tắt đơn hàng ở trang Checkout, khách hàng nhấn nút 'Gỡ mã' (hoặc nhập mã mới và nhấn 'Áp dụng').
+2. Nếu gỡ mã, Client đặt lại discount_amount = 0 và khôi phục tổng tiền thanh toán ban đầu.
+3. Nếu thay bằng mã mới, hệ thống thực hiện kiểm tra và tính toán lại chiết khấu theo UC05.1 và UC05.2 cho mã mới.
+Luồng ngoại lệ	Mã thay thế mới không hợp lệ: hệ thống giữ nguyên trạng thái trước đó và hiển thị thông báo lỗi của mã mới.
+2.2.3.6.1. Đặc tả use case “Khóa Redis và trừ tồn kho nguyên tử (SKU)” (UC06.1)
+Bảng 2.17: Đặc tả chi tiết Use Case UC06.1 – Khóa Redis và trừ tồn kho nguyên tử (SKU)
+Thuộc tính	Nội dung đặc tả
+Mã & Tên Use Case	UC06.1 – Khóa Redis và trừ tồn kho nguyên tử (SKU)
+Tác nhân	Khách hàng (Customer)
+Mô tả tóm tắt	Kiểm soát truy cập đồng thời và thực hiện trừ số lượng tồn kho của từng biến thể sản phẩm một cách nguyên tử nhằm ngăn chặn bán vượt tồn kho (overselling – quy tắc BR-01).
+Điều kiện tiên quyết	Danh sách sản phẩm trong đơn hàng hợp lệ và có đủ số lượng tồn kho khả dụng.
+Luồng sự kiện chính	1. Khi nhận yêu cầu POST /api/v1/orders, Backend thiết lập khóa phân tán tạm thời trên Redis theo từng variant_id.
+2. Mở Database Transaction trên PostgreSQL và truy vấn đơn giá chuẩn từ bảng products / product_variants.
+3. Thực thi câu lệnh cập nhật nguyên tử: UPDATE product_variants SET stock_quantity = stock_quantity - :qty WHERE id = :id AND stock_quantity >= :qty.
+4. Nếu có áp dụng Coupon, đồng thời tăng biến đếm used_count một cách nguyên tử trong cùng giao dịch.
+Luồng ngoại lệ	Số dòng bị ảnh hưởng bằng 0 (biến thể vừa hết hàng do giao dịch đồng thời khác): lập tức Rollback toàn bộ Transaction, giải phóng khóa Redis và trả về HTTP 400 Bad Request.
+2.2.3.6.2. Đặc tả use case “Lưu đơn hàng PostgreSQL và gửi email xác nhận” (UC06.2)
+Bảng 2.18: Đặc tả chi tiết Use Case UC06.2 – Lưu đơn hàng PostgreSQL và gửi email xác nhận
+Thuộc tính	Nội dung đặc tả
+Mã & Tên Use Case	UC06.2 – Lưu đơn hàng PostgreSQL và gửi email xác nhận
+Tác nhân	Khách hàng (Customer), Dịch vụ Email (Nodemailer)
+Mô tả tóm tắt	Khởi tạo bản ghi đơn hàng kèm bản chụp bất biến (snapshot) của các mặt hàng, ghi nhận lịch sử trạng thái, xóa giỏ hàng và gửi email xác nhận đặt hàng.
+Điều kiện tiên quyết	Bước khóa và trừ tồn kho nguyên tử (UC06.1) đã thực hiện thành công trong cùng Transaction.
+Luồng sự kiện chính	1. Backend lưu bản ghi mới vào bảng orders (trạng thái PENDING, thanh toán UNPAID) cùng mã đơn duy nhất order_number.
+2. Lưu từng dòng sản phẩm vào order_items kèm bản chụp giá bán (price), tên sản phẩm và thuộc tính biến thể (option_snapshot); khởi tạo bản ghi trong order_status_history và payments.
+3. Xóa các sản phẩm đã đặt khỏi giỏ hàng của khách hàng và Commit Transaction.
+4. Với phương thức COD (hoặc ngay sau khi tạo đơn), kích hoạt Nodemailer gửi email xác nhận đơn hàng tới khách hàng.
+Luồng ngoại lệ	Lỗi ghi dữ liệu vào PostgreSQL: Rollback toàn bộ Transaction (hoàn tác việc trừ tồn kho) và trả về HTTP 500.
+Lỗi kết nối máy chủ SMTP khi gửi email: ghi log lỗi hàng đợi để gửi lại, không làm thất bại đơn hàng đã Commit.
+2.2.3.6.3. Đặc tả use case “Khởi tạo liên kết thanh toán VietQR qua PayOS API” (UC06.3)
+Bảng 2.19: Đặc tả chi tiết Use Case UC06.3 – Khởi tạo liên kết thanh toán VietQR qua PayOS API
+Thuộc tính	Nội dung đặc tả
+Mã & Tên Use Case	UC06.3 – Khởi tạo liên kết thanh toán VietQR qua PayOS API
+Tác nhân	Khách hàng (Customer), Cổng thanh toán PayOS
+Mô tả tóm tắt	Gửi thông tin đơn hàng sang cổng thanh toán PayOS để sinh liên kết thanh toán và mã QR VietQR động cho khách hàng chuyển khoản trực tuyến.
+Điều kiện tiên quyết	Khách hàng chọn phương thức thanh toán trực tuyến PayOS và đơn hàng đã được khởi tạo ở trạng thái PENDING.
+Luồng sự kiện chính	1. PaymentService phân bổ tỷ lệ giá trị từng mặt hàng (buildPayosItems) khớp với tổng số tiền cần thanh toán (total_amount) và sinh mã số nguyên payos_order_code.
+2. Backend gọi SDK PayOS (@payos/node) kèm thông tin orderCode, amount, description, returnUrl, cancelUrl.
+3. PayOS trả về checkoutUrl và chuỗi dữ liệu qrCode; Backend lưu vào bảng payments.
+4. Giao diện hiển thị mã QR VietQR (hoặc chuyển hướng sang trang PayOS) để khách hàng quét mã thanh toán.
+Luồng ngoại lệ	PayOS API không phản hồi hoặc trả về lỗi cấu hình: hệ thống hủy đơn hàng vừa tạo, hoàn trả tồn kho SKU và thông báo khách hàng chọn phương thức khác hoặc thử lại.
+2.2.3.7.1. Đặc tả use case “Tra cứu lịch sử và trạng thái vận đơn” (UC07.1)
+Bảng 2.20: Đặc tả chi tiết Use Case UC07.1 – Tra cứu lịch sử và trạng thái vận đơn
+Thuộc tính	Nội dung đặc tả
+Mã & Tên Use Case	UC07.1 – Tra cứu lịch sử và trạng thái vận đơn
+Tác nhân	Khách hàng (Customer)
+Mô tả tóm tắt	Cho phép khách hàng xem danh sách toàn bộ đơn hàng đã đặt, lọc theo trạng thái xử lý và theo dõi chi tiết tiến độ giao hàng.
+Điều kiện tiên quyết	Khách hàng đã đăng nhập vào hệ thống.
+Luồng sự kiện chính	1. Khách hàng truy cập mục 'Đơn hàng của tôi' (/product/order-status hoặc /product/account).
+2. Client gọi GET /api/v1/orders/my-orders.
+3. Backend truy vấn danh sách đơn hàng thuộc user_id hiện tại sắp xếp theo thời gian mới nhất, kèm chi tiết sản phẩm, trạng thái vận đơn (PENDING, CONFIRMED, SHIPPING, DELIVERED, CANCELLED) và trạng thái thanh toán.
+4. Khách hàng chọn một đơn hàng để xem chi tiết địa chỉ nhận hàng, lịch sử chuyển trạng thái và hóa đơn.
+Luồng ngoại lệ	Khách hàng cố tình truy vấn chi tiết đơn hàng của tài khoản khác: Backend kiểm tra user_id sở hữu và trả về HTTP 403 Forbidden.
+2.2.3.7.2. Đặc tả use case “Hủy đơn hàng trước khi giao vận chuyển (BR-04)” (UC07.2)
+Bảng 2.21: Đặc tả chi tiết Use Case UC07.2 – Hủy đơn hàng trước khi giao vận chuyển (BR-04)
+Thuộc tính	Nội dung đặc tả
+Mã & Tên Use Case	UC07.2 – Hủy đơn hàng trước khi giao vận chuyển (BR-04)
+Tác nhân	Khách hàng (Customer)
+Mô tả tóm tắt	Cho phép khách hàng chủ động hủy đơn hàng khi đơn chưa bàn giao cho đơn vị vận chuyển (chỉ ở trạng thái PENDING hoặc CONFIRMED – quy tắc BR-04).
+Điều kiện tiên quyết	Đơn hàng thuộc sở hữu của khách hàng và đang ở trạng thái PENDING hoặc CONFIRMED.
+Luồng sự kiện chính	1. Tại trang chi tiết đơn hàng, khách hàng nhấn nút 'Hủy đơn hàng' và nhập lý do hủy.
+2. Client gửi yêu cầu PATCH /api/v1/orders/:id/cancel.
+3. Backend kiểm tra quyền sở hữu và xác minh trạng thái hiện tại nằm trong {PENDING, CONFIRMED}.
+4. Mở Database Transaction cập nhật orders.status = 'CANCELLED', ghi lịch sử vào order_status_history và kích hoạt hoàn trả tồn kho (UC07.3).
+Luồng ngoại lệ	Đơn hàng đã chuyển sang trạng thái SHIPPING, DELIVERED hoặc đã CANCELLED trước đó: Backend từ chối yêu cầu hủy theo quy tắc BR-04 và trả về HTTP 400 Bad Request.
+2.2.3.7.3. Đặc tả use case “Hoàn trả số lượng tồn kho SKU và lượt dùng Coupon” (UC07.3)
+Bảng 2.22: Đặc tả chi tiết Use Case UC07.3 – Hoàn trả số lượng tồn kho SKU và lượt dùng Coupon
+Thuộc tính	Nội dung đặc tả
+Mã & Tên Use Case	UC07.3 – Hoàn trả số lượng tồn kho SKU và lượt dùng Coupon
+Tác nhân	Khách hàng (Customer)
+Mô tả tóm tắt	Tự động cộng hoàn trả số lượng tồn kho khả dụng cho các biến thể sản phẩm và hoàn lại lượt sử dụng mã giảm giá khi đơn hàng bị hủy.
+Điều kiện tiên quyết	Yêu cầu hủy đơn hàng hợp lệ đang được xử lý bên trong Database Transaction.
+Luồng sự kiện chính	1. Trong cùng Transaction với thao tác hủy đơn hàng, Backend duyệt qua toàn bộ danh sách order_items của đơn hàng bị hủy.
+2. Cộng hoàn trả số lượng đã đặt vào bảng product_variants (SET stock_quantity = stock_quantity + item.quantity) và ghi nhật ký biến động tồn kho.
+3. Nếu đơn hàng có áp dụng mã giảm giá (coupon_id != null), giảm giá trị used_count của mã tương ứng đi 1 đơn vị.
+4. Commit Transaction và đồng bộ lại chỉ mục tồn kho lên Elasticsearch.
+Luồng ngoại lệ	Lỗi trong quá trình hoàn kho: Rollback toàn bộ giao dịch để đảm bảo trạng thái đơn hàng và số liệu tồn kho không bị sai lệch.
+2.2.3.8.1. Đặc tả use case “Xác minh đơn hàng đã đạt trạng thái DELIVERED” (UC08.1)
+Bảng 2.23: Đặc tả chi tiết Use Case UC08.1 – Xác minh đơn hàng đã đạt trạng thái DELIVERED
+Thuộc tính	Nội dung đặc tả
+Mã & Tên Use Case	UC08.1 – Xác minh đơn hàng đã đạt trạng thái DELIVERED
+Tác nhân	Khách hàng (Customer)
+Mô tả tóm tắt	Kiểm tra điều kiện mua hàng thực tế (Verified Purchase) để đảm bảo khách hàng chỉ có thể đánh giá sản phẩm sau khi đã nhận hàng thành công (quy tắc BR-06).
+Điều kiện tiên quyết	Khách hàng đã đăng nhập và gửi yêu cầu đánh giá một sản phẩm.
+Luồng sự kiện chính	1. Khi khách hàng mở biểu mẫu đánh giá hoặc gửi POST /api/v1/reviews, Backend truy vấn bảng orders kết nối với order_items.
+2. Hệ thống kiểm tra tồn tại ít nhất một đơn hàng của user_id hiện tại chứa product_id tương ứng và có trạng thái orders.status = 'DELIVERED'.
+3. Kiểm tra thêm trong bảng reviews để đảm bảo khách hàng chưa gửi đánh giá trùng lặp cho sản phẩm trong cùng đơn hàng đó.
+Luồng ngoại lệ	Khách hàng chưa từng mua sản phẩm hoặc đơn hàng chưa giao thành công: từ chối với mã HTTP 403 Forbidden.
+Đã đánh giá trước đó: trả về HTTP 409 Conflict.
+2.2.3.8.2. Đặc tả use case “Gửi điểm đánh giá (1–5 sao) và nhận xét sản phẩm” (UC08.2)
+Bảng 2.24: Đặc tả chi tiết Use Case UC08.2 – Gửi điểm đánh giá (1–5 sao) và nhận xét sản phẩm
+Thuộc tính	Nội dung đặc tả
+Mã & Tên Use Case	UC08.2 – Gửi điểm đánh giá (1–5 sao) và nhận xét sản phẩm
+Tác nhân	Khách hàng (Customer)
+Mô tả tóm tắt	Cho phép khách hàng đã mua hàng nhập số sao đánh giá (từ 1 đến 5) và nội dung nhận xét chi tiết về chất lượng sản phẩm.
+Điều kiện tiên quyết	Đã vượt qua bước xác minh mua hàng thực tế tại UC08.1.
+Luồng sự kiện chính	1. Khách hàng chọn mức điểm từ 1 đến 5 sao, nhập bình luận nhận xét và nhấn 'Gửi đánh giá'.
+2. Client gửi POST /api/v1/reviews kèm productId, orderId, rating và comment.
+3. ValidationPipe kiểm tra giá trị rating nằm trong khoảng [1, 5] và làm sạch nội dung văn bản.
+4. Backend lưu bản ghi mới vào bảng reviews với cờ is_verified_purchase = true.
+Luồng ngoại lệ	Số sao nằm ngoài phạm vi 1–5 hoặc thiếu mã sản phẩm: ValidationPipe trả về HTTP 400 Bad Request.
+2.2.3.8.3. Đặc tả use case “Cập nhật điểm đánh giá trung bình của sản phẩm” (UC08.3)
+Bảng 2.25: Đặc tả chi tiết Use Case UC08.3 – Cập nhật điểm đánh giá trung bình của sản phẩm
+Thuộc tính	Nội dung đặc tả
+Mã & Tên Use Case	UC08.3 – Cập nhật điểm đánh giá trung bình của sản phẩm
+Tác nhân	Khách hàng (Customer)
+Mô tả tóm tắt	Tự động tính toán lại điểm đánh giá trung bình (rating_average) của sản phẩm mỗi khi có đánh giá mới hợp lệ hoặc khi quản trị viên kiểm duyệt đánh giá.
+Điều kiện tiên quyết	Bản ghi đánh giá mới đã được lưu hoặc cập nhật trạng thái hiển thị trong bảng reviews.
+Luồng sự kiện chính	1. Ngay sau khi lưu đánh giá mới (hoặc thay đổi trạng thái kiểm duyệt), Backend thực hiện truy vấn tổng hợp AVG(rating) trên bảng reviews cho product_id tương ứng.
+2. Cập nhật giá trị mới vào trường products.rating_average trên PostgreSQL.
+3. Đồng bộ điểm đánh giá trung bình sang tài liệu sản phẩm trên Elasticsearch để phục vụ sắp xếp/hiển thị trên trang danh mục.
+Luồng ngoại lệ	Sản phẩm chưa có đánh giá hợp lệ nào: đặt giá trị mặc định rating_average = 0.
+2.2.3.9.1. Đặc tả use case “Quản lý danh mục và tải ảnh sản phẩm lên Supabase” (UC09.1)
+Bảng 2.26: Đặc tả chi tiết Use Case UC09.1 – Quản lý danh mục và tải ảnh sản phẩm lên Supabase
+Thuộc tính	Nội dung đặc tả
+Mã & Tên Use Case	UC09.1 – Quản lý danh mục và tải ảnh sản phẩm lên Supabase
+Tác nhân	Quản trị viên (Admin), Supabase Storage
+Mô tả tóm tắt	Cho phép quản trị viên tạo, cập nhật, xóa danh mục sản phẩm (hỗ trợ đa ngôn ngữ) và tải tệp hình ảnh sản phẩm/biến thể lên dịch vụ lưu trữ Supabase Storage.
+Điều kiện tiên quyết	Người dùng đã đăng nhập với vai trò ADMIN.
+Luồng sự kiện chính	1. Tại trang /admin/categories, quản trị viên tạo hoặc chỉnh sửa danh mục (tên, mô tả, slug, danh mục cha) qua POST/PUT /api/v1/category.
+2. Khi thêm hoặc sửa sản phẩm tại /admin/products, quản trị viên chọn tệp hình ảnh từ máy tính để tải lên.
+3. Backend kiểm tra định dạng ảnh (JPEG, PNG, WebP) và dung lượng tệp, sau đó tải lên bucket của Supabase Storage qua @supabase/supabase-js.
+4. Supabase trả về đường dẫn lưu trữ; Backend lưu vào bảng product_images và ánh xạ sang URL công khai.
+Luồng ngoại lệ	Tệp tải lên sai định dạng hoặc vượt quá dung lượng cho phép: trả về HTTP 400 Bad Request.
+Xóa danh mục đang chứa sản phẩm hoạt động: chặn xóa và yêu cầu chuyển sản phẩm sang danh mục khác trước.
+2.2.3.9.2. Đặc tả use case “Cấu hình biến thể SKU, giá bán và tồn kho” (UC09.2)
+Bảng 2.27: Đặc tả chi tiết Use Case UC09.2 – Cấu hình biến thể SKU, giá bán và tồn kho
+Thuộc tính	Nội dung đặc tả
+Mã & Tên Use Case	UC09.2 – Cấu hình biến thể SKU, giá bán và tồn kho
+Tác nhân	Quản trị viên (Admin)
+Mô tả tóm tắt	Cho phép quản trị viên khai báo thông tin sản phẩm gốc, thiết lập các thuộc tính tùy chọn (màu sắc, dung lượng) và cấu hình mã SKU, giá bán, tồn kho cho từng biến thể.
+Điều kiện tiên quyết	Người dùng đã đăng nhập với vai trò ADMIN và danh mục sản phẩm đã tồn tại.
+Luồng sự kiện chính	1. Quản trị viên nhập thông tin sản phẩm gốc (tên, slug, mô tả, giá cơ bản, tệp mô hình 3D/360° nếu có) và khai báo danh sách biến thể SKU.
+2. Client gửi POST /api/v1/product (hoặc PATCH /api/v1/product/:id).
+3. ProductService mở Database Transaction lưu đồng bộ dữ liệu vào 6 bảng: products, product_variants, product_options, product_option_values, variant_option_values và product_attributes.
+4. Ghi nhận lịch sử thay đổi giá và tồn kho vào variant_price_history và variant_inventory_history.
+Luồng ngoại lệ	Trùng mã SKU hoặc trùng đường dẫn slug sản phẩm: Rollback giao dịch và trả về lỗi HTTP 409 Conflict.
+Giá bán hoặc tồn kho nhập số âm: ValidationPipe trả về HTTP 400 Bad Request.
+2.2.3.9.3. Đặc tả use case “Đồng bộ chỉ mục sản phẩm sang Elasticsearch” (UC09.3)
+Bảng 2.28: Đặc tả chi tiết Use Case UC09.3 – Đồng bộ chỉ mục sản phẩm sang Elasticsearch
+Thuộc tính	Nội dung đặc tả
+Mã & Tên Use Case	UC09.3 – Đồng bộ chỉ mục sản phẩm sang Elasticsearch
+Tác nhân	Quản trị viên (Admin)
+Mô tả tóm tắt	Tự động đồng bộ dữ liệu sản phẩm và biến thể mới nhất từ PostgreSQL sang chỉ mục Elasticsearch và xóa bộ nhớ đệm Redis liên quan sau mỗi thao tác thêm/sửa/xóa.
+Điều kiện tiên quyết	Giao dịch lưu hoặc cập nhật sản phẩm trên PostgreSQL (UC09.2) đã Commit thành công.
+Luồng sự kiện chính	1. Ngay sau khi ProductService xác nhận giao dịch PostgreSQL thành công, hệ thống gọi ProductSearchElkService để chuẩn hóa tài liệu sản phẩm (gồm tên, mô tả, danh mục, giá thấp nhất/cao nhất, dữ liệu đa ngôn ngữ).
+2. Gửi lệnh lập chỉ mục (index/update/delete) tới chỉ mục products trên Elasticsearch.
+3. Xóa các khóa cache tìm kiếm cũ trên Redis theo mẫu elk:product:* để người dùng nhận được dữ liệu mới ngay lập tức.
+Luồng ngoại lệ	Elasticsearch tạm thời mất kết nối: ghi nhận sự kiện vào nhật ký lỗi để đồng bộ lại thủ công hoặc qua tác vụ nền, không làm mất dữ liệu gốc trên PostgreSQL.
+2.2.3.10.1. Đặc tả use case “Khởi tạo mã khuyến mãi và điều kiện áp dụng” (UC10.1)
+Bảng 2.29: Đặc tả chi tiết Use Case UC10.1 – Khởi tạo mã khuyến mãi và điều kiện áp dụng
+Thuộc tính	Nội dung đặc tả
+Mã & Tên Use Case	UC10.1 – Khởi tạo mã khuyến mãi và điều kiện áp dụng
+Tác nhân	Quản trị viên (Admin)
+Mô tả tóm tắt	Cho phép quản trị viên tạo chiến dịch mã giảm giá mới với các tham số chiết khấu (phần trăm hoặc cố định) và điều kiện ràng buộc đơn hàng tối thiểu.
+Điều kiện tiên quyết	Người dùng đã đăng nhập với vai trò ADMIN.
+Luồng sự kiện chính	1. Quản trị viên truy cập /admin/coupons và nhấn 'Tạo mã giảm giá mới'.
+2. Nhập mã code, chọn loại chiết khấu (PERCENTAGE hoặc FIXED), giá trị giảm, mức giảm trần tối đa (max_discount_amount), giá trị đơn hàng tối thiểu (min_order_amount), giới hạn lượt dùng và khung thời gian hiệu lực.
+3. Client gửi POST /api/v1/coupons.
+4. Backend chuẩn hóa mã code sang chữ in hoa, kiểm tra tính duy nhất và lưu bản ghi mới vào bảng coupons.
+Luồng ngoại lệ	Mã code đã tồn tại trong cơ sở dữ liệu: trả về lỗi HTTP 409 Conflict.
+Giá trị giảm theo phần trăm vượt quá 100% hoặc số tiền âm: trả về HTTP 400 Bad Request.
+2.2.3.10.2. Đặc tả use case “Cập nhật giới hạn lượt dùng và thời hạn hiệu lực” (UC10.2)
+Bảng 2.30: Đặc tả chi tiết Use Case UC10.2 – Cập nhật giới hạn lượt dùng và thời hạn hiệu lực
+Thuộc tính	Nội dung đặc tả
+Mã & Tên Use Case	UC10.2 – Cập nhật giới hạn lượt dùng và thời hạn hiệu lực
+Tác nhân	Quản trị viên (Admin)
+Mô tả tóm tắt	Cho phép quản trị viên điều chỉnh tổng số lượt sử dụng tối đa, giới hạn lượt dùng mỗi khách hàng hoặc gia hạn thời gian áp dụng của mã giảm giá.
+Điều kiện tiên quyết	Người dùng đã đăng nhập với vai trò ADMIN và mã giảm giá đã tồn tại.
+Luồng sự kiện chính	1. Tại danh sách mã giảm giá, quản trị viên chọn biểu tượng chỉnh sửa trên một mã cụ thể.
+2. Cập nhật các thông số usage_limit, usage_limit_per_user, valid_from, valid_until hoặc mức chiết khấu.
+3. Client gửi yêu cầu cập nhật tới Backend; hệ thống kiểm tra ràng buộc valid_until > valid_from và usage_limit ≥ used_count.
+4. Lưu thay đổi vào bảng coupons và cập nhật giao diện quản trị.
+Luồng ngoại lệ	Thời điểm kết thúc nhỏ hơn thời điểm bắt đầu (valid_until ≤ valid_from) hoặc giới hạn mới nhỏ hơn số lượt đã dùng thực tế: từ chối cập nhật với HTTP 400 Bad Request.
+2.2.3.10.3. Đặc tả use case “Kích hoạt hoặc tạm dừng hiệu lực mã giảm giá” (UC10.3)
+Bảng 2.31: Đặc tả chi tiết Use Case UC10.3 – Kích hoạt hoặc tạm dừng hiệu lực mã giảm giá
+Thuộc tính	Nội dung đặc tả
+Mã & Tên Use Case	UC10.3 – Kích hoạt hoặc tạm dừng hiệu lực mã giảm giá
+Tác nhân	Quản trị viên (Admin)
+Mô tả tóm tắt	Cho phép quản trị viên bật hoặc tắt nhanh trạng thái hoạt động (is_active) của một mã giảm giá để mở hoặc dừng chương trình khuyến mãi tức thì.
+Điều kiện tiên quyết	Người dùng đã đăng nhập với vai trò ADMIN và mã giảm giá tồn tại trong hệ thống.
+Luồng sự kiện chính	1. Trên bảng danh sách mã giảm giá (/admin/coupons), quản trị viên gạt công tắc trạng thái kích hoạt (Active/Inactive) của mã.
+2. Client gửi yêu cầu cập nhật trạng thái is_active tới Backend.
+3. Backend cập nhật trường is_active trong bảng coupons; nếu chuyển sang false, mọi yêu cầu áp dụng mã này ở bước Checkout sẽ bị từ chối ngay lập tức.
+Luồng ngoại lệ	Mã giảm giá không tồn tại: trả về HTTP 404 Not Found.
+2.2.3.11.1. Đặc tả use case “Duyệt và chuyển trạng thái vận đơn theo quy trình” (UC11.1)
+Bảng 2.32: Đặc tả chi tiết Use Case UC11.1 – Duyệt và chuyển trạng thái vận đơn theo quy trình
+Thuộc tính	Nội dung đặc tả
+Mã & Tên Use Case	UC11.1 – Duyệt và chuyển trạng thái vận đơn theo quy trình
+Tác nhân	Quản trị viên (Admin)
+Mô tả tóm tắt	Cho phép quản trị viên xem chi tiết đơn hàng của khách và cập nhật tiến trình xử lý vận đơn tuần tự theo máy trạng thái quy định (quy tắc BR-04).
+Điều kiện tiên quyết	Người dùng đã đăng nhập với vai trò ADMIN và đơn hàng tồn tại trong hệ thống.
+Luồng sự kiện chính	1. Quản trị viên truy cập /admin/orders, lọc đơn hàng theo trạng thái hoặc tìm theo mã order_number.
+2. Chọn đơn hàng và chuyển sang bước tiếp theo (PENDING → CONFIRMED → SHIPPING → DELIVERED) qua API PATCH /api/v1/orders/:id/status.
+3. Backend kiểm tra tính hợp lệ của bước chuyển trạng thái, cập nhật orders.status và ghi nhận vào bảng order_status_history.
+4. Nếu đơn hàng thanh toán COD chuyển sang DELIVERED, hệ thống tự động cập nhật payments.status = 'PAID'.
+Luồng ngoại lệ	Cố tình chuyển trạng thái ngược quy trình hoặc nhảy cóc sai quy tắc (ví dụ từ PENDING sang thẳng DELIVERED hoặc sửa đơn đã CANCELLED): Backend chặn thao tác và trả về HTTP 400 Bad Request.
+2.2.3.11.2. Đặc tả use case “Hủy đơn vi phạm và hoàn trả tồn kho SKU” (UC11.2)
+Bảng 2.33: Đặc tả chi tiết Use Case UC11.2 – Hủy đơn vi phạm và hoàn trả tồn kho SKU
+Thuộc tính	Nội dung đặc tả
+Mã & Tên Use Case	UC11.2 – Hủy đơn vi phạm và hoàn trả tồn kho SKU
+Tác nhân	Quản trị viên (Admin)
+Mô tả tóm tắt	Cho phép quản trị viên hủy các đơn hàng không hợp lệ, gian lận hoặc khách từ chối nhận hàng và tự động hoàn trả tồn kho sản phẩm.
+Điều kiện tiên quyết	Người dùng đã đăng nhập với vai trò ADMIN và đơn hàng chưa ở trạng thái hoàn tất.
+Luồng sự kiện chính	1. Quản trị viên mở chi tiết đơn hàng cần hủy, chọn trạng thái CANCELLED và nhập lý do hủy từ phía quản trị.
+2. Client gửi yêu cầu cập nhật trạng thái hủy tới Backend.
+3. Backend mở Database Transaction chuyển orders.status = 'CANCELLED', ghi lịch sử người thực hiện vào order_status_history.
+4. Cộng hoàn trả số lượng sản phẩm trong order_items về lại product_variants.stock_quantity và hoàn lượt dùng Coupon (nếu có).
+Luồng ngoại lệ	Đơn hàng đã hoàn tất giao dịch và chốt doanh thu: từ chối thao tác hủy trực tiếp.
+2.2.3.11.3. Đặc tả use case “Khóa/mở khóa tài khoản và thu hồi Token (Blacklist)” (UC11.3)
+Bảng 2.34: Đặc tả chi tiết Use Case UC11.3 – Khóa/mở khóa tài khoản và thu hồi Token (Blacklist)
+Thuộc tính	Nội dung đặc tả
+Mã & Tên Use Case	UC11.3 – Khóa/mở khóa tài khoản và thu hồi Token (Blacklist)
+Tác nhân	Quản trị viên (Admin)
+Mô tả tóm tắt	Cho phép quản trị viên quản lý danh sách người dùng, phân quyền vai trò (ADMIN/CUSTOMER) và khóa hoặc mở khóa các tài khoản vi phạm chính sách.
+Điều kiện tiên quyết	Người dùng đã đăng nhập với vai trò ADMIN.
+Luồng sự kiện chính	1. Quản trị viên truy cập /admin/users; Client gọi GET /api/v1/user để hiển thị danh sách tài khoản phân trang.
+2. Quản trị viên chọn thao tác cập nhật vai trò hoặc khóa/xóa mềm tài khoản vi phạm qua PATCH/DELETE /api/v1/user/:id.
+3. Backend cập nhật trạng thái tài khoản trong bảng user, đồng thời xóa các bản ghi phiên trong bảng session và đưa token vào danh sách thu hồi trên Redis.
+4. Tài khoản bị khóa lập tức mất quyền truy cập ở mọi yêu cầu kế tiếp.
+Luồng ngoại lệ	Quản trị viên tự khóa hoặc tự hạ quyền chính tài khoản đang đăng nhập của mình: hệ thống chặn thao tác để tránh mất quyền quản trị toàn hệ thống.
+2.2.3.12.1. Đặc tả use case “Tổng hợp doanh thu và sản lượng đơn theo thời gian” (UC12.1)
+Bảng 2.35: Đặc tả chi tiết Use Case UC12.1 – Tổng hợp doanh thu và sản lượng đơn theo thời gian
+Thuộc tính	Nội dung đặc tả
+Mã & Tên Use Case	UC12.1 – Tổng hợp doanh thu và sản lượng đơn theo thời gian
+Tác nhân	Quản trị viên (Admin)
+Mô tả tóm tắt	Thống kê tổng doanh thu thực tế, tổng số đơn hàng, số lượng khách hàng và biểu đồ biến động doanh thu theo ngày/tháng trên bảng điều khiển quản trị.
+Điều kiện tiên quyết	Người dùng đã đăng nhập với vai trò ADMIN.
+Luồng sự kiện chính	1. Quản trị viên mở trang tổng quan /admin/dashboard hoặc chọn bộ lọc khoảng thời gian (from, to).
+2. Client gọi đồng thời GET /api/v1/dashboard/summary, /order-status và /revenue-by-day.
+3. DashboardService truy vấn tổng hợp trên PostgreSQL từ các đơn hàng đã thanh toán/hoàn thành trong khung thời gian yêu cầu.
+4. Giao diện hiển thị các thẻ chỉ số KPI, biểu đồ cột doanh thu theo ngày và biểu đồ tỷ lệ phân bố trạng thái đơn hàng.
+Luồng ngoại lệ	Tham số ngày bắt đầu lớn hơn ngày kết thúc (from > to): Backend trả về lỗi HTTP 400 Bad Request.
+2.2.3.12.2. Đặc tả use case “Thống kê danh sách sản phẩm bán chạy (Top Products)” (UC12.2)
+Bảng 2.36: Đặc tả chi tiết Use Case UC12.2 – Thống kê danh sách sản phẩm bán chạy (Top Products)
+Thuộc tính	Nội dung đặc tả
+Mã & Tên Use Case	UC12.2 – Thống kê danh sách sản phẩm bán chạy (Top Products)
+Tác nhân	Quản trị viên (Admin)
+Mô tả tóm tắt	Xếp hạng các sản phẩm có sản lượng bán ra và đóng góp doanh thu cao nhất trong hệ thống để hỗ trợ quản trị viên theo dõi hiệu quả kinh doanh.
+Điều kiện tiên quyết	Người dùng đã đăng nhập với vai trò ADMIN.
+Luồng sự kiện chính	1. Khi tải trang Admin Dashboard, Client gửi yêu cầu GET /api/v1/dashboard/top-products.
+2. DashboardService thực hiện truy vấn nhóm (GROUP BY product_id) trên bảng order_items kết nối với các đơn hàng hợp lệ (không tính đơn CANCELLED).
+3. Sắp xếp giảm dần theo tổng số lượng bán ra và tổng doanh thu mang lại.
+4. Trả về danh sách Top sản phẩm kèm tên, hình ảnh, số lượng đã bán và doanh thu để hiển thị trên bảng thống kê.
+Luồng ngoại lệ	Hệ thống chưa phát sinh đơn hàng thành công trong khoảng thời gian lọc: trả về danh sách rỗng mà không phát sinh lỗi.
+2.2.3.12.3. Đặc tả use case “Kiểm duyệt, ẩn hoặc xóa bình luận đánh giá vi phạm” (UC12.3)
+Bảng 2.37: Đặc tả chi tiết Use Case UC12.3 – Kiểm duyệt, ẩn hoặc xóa bình luận đánh giá vi phạm
+Thuộc tính	Nội dung đặc tả
+Mã & Tên Use Case	UC12.3 – Kiểm duyệt, ẩn hoặc xóa bình luận đánh giá vi phạm
+Tác nhân	Quản trị viên (Admin)
+Mô tả tóm tắt	Cho phép quản trị viên xem toàn bộ đánh giá của khách hàng, phê duyệt hiển thị, ẩn hoặc xóa các bình luận chứa nội dung spam/vi phạm tiêu chuẩn cộng đồng.
+Điều kiện tiên quyết	Người dùng đã đăng nhập với vai trò ADMIN.
+Luồng sự kiện chính	1. Quản trị viên truy cập mục 'Quản lý đánh giá' (/admin/reviews).
+2. Xem danh sách các đánh giá kèm thông tin sản phẩm, người gửi, số sao, nội dung bình luận và trạng thái kiểm duyệt (is_approved).
+3. Quản trị viên chọn phê duyệt hiển thị, ẩn hoặc xóa bình luận vi phạm.
+4. Backend cập nhật bảng reviews và tính toán lại điểm đánh giá trung bình (rating_average) của sản phẩm liên quan.
+Luồng ngoại lệ	Mã đánh giá không tồn tại: trả về HTTP 404 Not Found.
+2.2.3.13.1. Đặc tả use case “Xác thực chữ ký số HMAC-SHA256 từ Webhook” (UC13.1)
+Bảng 2.38: Đặc tả chi tiết Use Case UC13.1 – Xác thực chữ ký số HMAC-SHA256 từ Webhook
+Thuộc tính	Nội dung đặc tả
+Mã & Tên Use Case	UC13.1 – Xác thực chữ ký số HMAC-SHA256 từ Webhook
+Tác nhân	Cổng thanh toán PayOS
+Mô tả tóm tắt	Kiểm tra tính toàn vẹn và nguồn gốc xác thực của gói tin thông báo giao dịch (Webhook) gửi từ máy chủ PayOS bằng thuật toán băm HMAC-SHA256 (quy tắc BR-05).
+Điều kiện tiên quyết	Máy chủ Backend nhận được yêu cầu HTTP POST tới /api/v1/payments/payos-webhook từ PayOS.
+Luồng sự kiện chính	1. PayOS gửi gói tin Webhook chứa đối tượng data và chuỗi signature tới endpoint /api/v1/payments/payos-webhook.
+2. PaymentService trích xuất toàn bộ các cặp khóa – giá trị trong data, sắp xếp khóa theo thứ tự bảng chữ cái và nối thành chuỗi chuẩn hóa.
+3. Tính mã băm HMAC-SHA256 sử dụng khóa bí mật PAYOS_CHECKSUM_KEY.
+4. So sánh mã băm tính được với signature trong gói tin; nếu trùng khớp hoàn toàn mới chuyển sang bước xử lý cập nhật đơn hàng.
+Luồng ngoại lệ	Chữ ký HMAC-SHA256 không khớp hoặc thiếu trường dữ liệu bắt buộc: từ chối xử lý ngay lập tức, ghi nhật ký cảnh báo bảo mật và trả về HTTP 400 Bad Request.
+2.2.3.13.2. Đặc tả use case “Kiểm tra lũy đẳng và cập nhật PAID / CONFIRMED” (UC13.2)
+Bảng 2.39: Đặc tả chi tiết Use Case UC13.2 – Kiểm tra lũy đẳng và cập nhật PAID / CONFIRMED
+Thuộc tính	Nội dung đặc tả
+Mã & Tên Use Case	UC13.2 – Kiểm tra lũy đẳng và cập nhật PAID / CONFIRMED
+Tác nhân	Cổng thanh toán PayOS
+Mô tả tóm tắt	Đảm bảo mỗi giao dịch thanh toán thành công chỉ được ghi nhận đúng một lần duy nhất (Idempotency), đối chiếu số tiền và tự động xác nhận đơn hàng.
+Điều kiện tiên quyết	Gói tin Webhook đã vượt qua bước xác thực chữ ký HMAC-SHA256 tại UC13.1.
+Luồng sự kiện chính	1. PaymentService tìm bản ghi trong bảng payments theo payos_order_code và đối chiếu số tiền thực nhận khớp với payments.amount.
+2. Kiểm tra tính lũy đẳng: nếu payments.status đã là COMPLETED/PAID, hệ thống dừng cập nhật và trả về HTTP 200 OK ngay.
+3. Nếu đang ở trạng thái PENDING, mở Database Transaction cập nhật payments.status = 'COMPLETED' (lưu transaction_id, paid_at) và cập nhật orders.status = 'CONFIRMED', orders.payment_status = 'PAID'.
+4. Ghi nhận lịch sử trạng thái đơn hàng và Commit Transaction.
+Luồng ngoại lệ	Số tiền chuyển khoản thực tế không khớp với giá trị đơn hàng: không đánh dấu PAID, ghi nhận trạng thái bất thường để quản trị viên đối soát.
+PayOS gửi lặp lại Webhook nhiều lần do mạng chậm: cơ chế lũy đẳng bỏ qua cập nhật trùng và vẫn trả về HTTP 200 OK.
+2.2.3.13.3. Đặc tả use case “Gửi email hóa đơn xác nhận thanh toán thành công” (UC13.3)
+Bảng 2.40: Đặc tả chi tiết Use Case UC13.3 – Gửi email hóa đơn xác nhận thanh toán thành công
+Thuộc tính	Nội dung đặc tả
+Mã & Tên Use Case	UC13.3 – Gửi email hóa đơn xác nhận thanh toán thành công
+Tác nhân	Cổng thanh toán PayOS, Dịch vụ Email (Nodemailer)
+Mô tả tóm tắt	Tự động gửi email thông báo xác nhận thanh toán thành công kèm thông tin chi tiết đơn hàng tới khách hàng ngay sau khi giao dịch PayOS được đối soát.
+Điều kiện tiên quyết	Giao dịch thanh toán đã được cập nhật trạng thái PAID và đơn hàng chuyển sang CONFIRMED lần đầu tiên (UC13.2).
+Luồng sự kiện chính	1. Ngay sau khi Transaction cập nhật thanh toán thành công Commit, PaymentService gọi EmailService.
+2. EmailService kết xuất mẫu email hóa đơn điện tử gồm mã đơn hàng, danh sách sản phẩm đã mua, số tiền đã thanh toán qua PayOS và địa chỉ giao hàng.
+3. Gửi email thông qua cấu hình SMTP Nodemailer tới địa chỉ email của khách hàng.
+4. Trả về phản hồi HTTP 200 OK xác nhận hoàn tất quy trình cho máy chủ PayOS.
+Luồng ngoại lệ	Lỗi kết nối máy chủ SMTP khi gửi email: ghi log lỗi để thử lại bất đồng bộ, không ảnh hưởng tới trạng thái PAID của đơn hàng và vẫn trả về HTTP 200 OK cho PayOS.
+2.3. Biểu đồ tuần tự cho các luồng nghiệp vụ trọng tâm
+2.3.1. Luồng đặt hàng và thanh toán tự động qua PayOS
+Hình 2.15 mô tả chi tiết trình tự trao đổi thông điệp theo thời gian giữa các thành phần hệ thống (Client Next.js, OrderController NestJS, Redis & PostgreSQL, PayOS Gateway và Nodemailer Service) trong kịch bản khởi tạo đơn hàng, trừ tồn kho nguyên tử và đối soát thanh toán tự động qua Webhook PayOS.
+ 
+Hình 2.15: Biểu đồ tuần tự luồng Đặt hàng và Thanh toán tự động qua PayOS
+2.3.2. Luồng tìm kiếm sản phẩm với Elasticsearch và bộ nhớ đệm Redis
+Khi người dùng nhập từ khóa tìm kiếm hoặc chọn bộ lọc trên giao diện Storefront, quá trình truy vấn dữ liệu diễn ra theo trình tự sau:
+Bước	Thành phần tương tác	Mô tả thông điệp và xử lý kỹ thuật
+1	Người dùng → Next.js Frontend
+Người dùng nhập từ khóa tìm kiếm và tùy chọn lọc danh mục, khoảng giá.
+2	Next.js Frontend → NestJS Backend
+Gửi yêu cầu HTTP GET /api/v1/elk-product/search?q=...&categoryId=...&minPrice=...
+3	NestJS Backend → Redis Cache
+Kiểm tra bộ nhớ đệm theo khóa search:{hash_params}. Nếu Cache HIT, trả về kết quả ngay lập tức.
+4	NestJS Backend → Elasticsearch
+Nếu Cache MISS, thực thi truy vấn bool query kết hợp multi_match (fuzziness: AUTO, boost tên sản phẩm).
+5	Elasticsearch → NestJS Backend
+Trả về danh sách tài liệu sản phẩm khớp điều kiện kèm điểm đánh giá mức độ liên quan (relevance score).
+6	NestJS Backend → Redis & Frontend
+Lưu kết quả vào Redis Cache (TTL 5 phút), chuẩn hóa dữ liệu phản hồi và hiển thị lên giao diện người dùng.
+
+Chi tiết trình tự tương tác giữa Client, ProductController/Service (NestJS), Redis Cache, Elasticsearch và PostgreSQL trên cả hai luồng truy vấn tìm kiếm (Read Path) và cập nhật đồng bộ chỉ mục sản phẩm (Write & Sync Path) được minh họa trong Hình 2.16.
+ 
+Hình 2.16: Biểu đồ tuần tự luồng tìm kiếm sản phẩm và đồng bộ chỉ mục (PostgreSQL – Redis – Elasticsearch)
+Hình 2.17 mô tả biểu đồ tuần tự chi tiết cho luồng đăng nhập xác thực phiên làm việc qua Better Auth và quy trình kiểm soát truy cập tài nguyên quản trị thông qua lớp bảo vệ RolesGuard.
+ 

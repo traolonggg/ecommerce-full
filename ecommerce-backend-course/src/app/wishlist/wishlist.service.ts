@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Wishlist } from './entities/wishlist.entity';
 import { Product } from '../product/entities/product.entity';
+import { SupabaseService } from '../supabase/supabase.service';
 
 @Injectable()
 export class WishlistService {
@@ -11,14 +12,33 @@ export class WishlistService {
         private readonly wishlistRepository: Repository<Wishlist>,
         @InjectRepository(Product)
         private readonly productRepository: Repository<Product>,
+        private readonly supabaseService: SupabaseService,
     ) {}
 
     async getWishlist(userId: string): Promise<Wishlist[]> {
-        return this.wishlistRepository.find({
+        const items = await this.wishlistRepository.find({
             where: { userId },
             relations: ['product', 'product.images'],
             order: { createdAt: 'DESC' },
         });
+
+        // `ProductImage.imageUrl` is persisted as a bare Supabase storage
+        // path (see `toStoragePath` usage at write time), same
+        // representation other read paths (e.g. `findOneDetailed`,
+        // `ProductService` listings) already resolve via `toPublicUrl`.
+        // Without this, `next/image`'s `src` receives a bare path like
+        // `product-2/foo.jpg` and throws `Failed to construct 'URL': Invalid URL`.
+        for (const item of items) {
+            if (item.product?.images?.length) {
+                for (const img of item.product.images) {
+                    img.imageUrl = this.supabaseService.toPublicUrl(
+                        img.imageUrl,
+                    );
+                }
+            }
+        }
+
+        return items;
     }
 
     async addToWishlist(userId: string, productId: number): Promise<Wishlist> {

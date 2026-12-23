@@ -52,12 +52,11 @@ export class DashboardService {
             fromInput = new Date(toInput);
             fromInput.setUTCDate(fromInput.getUTCDate() - 30);
         }
-        let start = fromInput;
-        let end = toInput;
+        const start = fromInput;
+        const end = toInput;
+        // UC12.1: from > to phải bị từ chối, không tự động hoán đổi
         if (start > end) {
-            const tmp = start;
-            start = end;
-            end = tmp;
+            apiBadRequest('errors.dashboard.fromAfterTo');
         }
         const endDay = new Date(end);
         endDay.setUTCHours(23, 59, 59, 999);

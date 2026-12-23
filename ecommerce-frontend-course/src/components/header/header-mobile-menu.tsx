@@ -71,8 +71,8 @@ export function MobileMenu({
         <a href={shopCatalogHref} onClick={onClose} className={`header-mobile-nav-link ${isProductsActive ? "header-mobile-nav-link-active" : ""}`}>
           {t("products")}
         </a>
-        <Link href="#" className="header-mobile-nav-link">{t("support")}</Link>
-        <Link href="#" className="header-mobile-nav-link">{t("contact")}</Link>
+        <Link href="/support" onClick={onClose} className="header-mobile-nav-link">{t("support")}</Link>
+        <Link href="/contact" onClick={onClose} className="header-mobile-nav-link">{t("contact")}</Link>
       </nav>
 
       <div className="border-t border-border pt-5 flex flex-col gap-4 px-2">

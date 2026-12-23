@@ -4,6 +4,7 @@ import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { I18nModule as NestI18nModule } from 'nestjs-i18n';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { I18nThrottlerGuard } from './core/guards/i18n-throttler.guard';
+import { SharedModule } from './shared/shared.module';
 import { AuthModule } from './app/auth/auth.module';
 import { UserModule } from './app/user/user.module';
 import { EmailModule } from './app/email/email.module';
@@ -23,6 +24,7 @@ import { nestI18nConfig } from './config/nest-i18n.config';
 import { DashboardModule } from './app/dashboard/dashboard.module';
 import { I18nModule as CatalogI18nModule } from './app/i18n/i18n.module';
 import { ChatbotModule } from './app/chatbot/chatbot.module';
+import { HealthModule } from './app/health/health.module';
 import { validateEnv } from './config/env.validation';
 import { allConfigs } from './config/configuration';
 import { AppThrottlerModule } from './config/throttler/throttler.module';
@@ -42,6 +44,7 @@ import { CorrelationIdMiddleware } from './core/middleware/correlation-id.middle
                     ? ['.env.prod', '.env']
                     : ['.env.dev', '.env'],
         }),
+        SharedModule, // Global module for RedisService
         PinoLoggerModule,
         NestI18nModule.forRoot(nestI18nConfig),
         AppThrottlerModule,
@@ -64,6 +67,7 @@ import { CorrelationIdMiddleware } from './core/middleware/correlation-id.middle
         CatalogI18nModule,
         WishlistModule,
         ChatbotModule,
+        HealthModule,
     ],
     providers: [
         {

@@ -1,0 +1,114 @@
+[
+  {
+    "id": 2,
+    "category_id": 1
+  },
+  {
+    "id": 3,
+    "category_id": 1
+  },
+  {
+    "id": 4,
+    "category_id": 1
+  },
+  {
+    "id": 5,
+    "category_id": 1
+  },
+  {
+    "id": 6,
+    "category_id": 1
+  },
+  {
+    "id": 7,
+    "category_id": 2
+  },
+  {
+    "id": 8,
+    "category_id": 2
+  },
+  {
+    "id": 9,
+    "category_id": 2
+  },
+  {
+    "id": 10,
+    "category_id": 2
+  },
+  {
+    "id": 11,
+    "category_id": 3
+  },
+  {
+    "id": 12,
+    "category_id": 3
+  },
+  {
+    "id": 13,
+    "category_id": 3
+  },
+  {
+    "id": 14,
+    "category_id": 4
+  },
+  {
+    "id": 15,
+    "category_id": 4
+  },
+  {
+    "id": 16,
+    "category_id": 5
+  },
+  {
+    "id": 17,
+    "category_id": 5
+  },
+  {
+    "id": 18,
+    "category_id": 6
+  },
+  {
+    "id": 19,
+    "category_id": 6
+  },
+  {
+    "id": 20,
+    "category_id": 7
+  },
+  {
+    "id": 21,
+    "category_id": 7
+  },
+  {
+    "id": 22,
+    "category_id": 1
+  },
+  {
+    "id": 23,
+    "category_id": 1
+  },
+  {
+    "id": 24,
+    "category_id": 2
+  },
+  {
+    "id": 25,
+    "category_id": 2
+  },
+  {
+    "id": 26,
+    "category_id": 3
+  },
+  {
+    "id": 27,
+    "category_id": 3
+  },
+  {
+    "id": 28,
+    "category_id": 5
+  },
+  {
+    "id": 29,
+    "category_id": 6
+  }
+]

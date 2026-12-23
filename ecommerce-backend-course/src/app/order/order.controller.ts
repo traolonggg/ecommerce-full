@@ -266,6 +266,30 @@ export class OrderController {
         return this.orderService.updateStatusByAdmin(id, req.user.id, dto);
     }
 
+    @Post(':id/cancel')
+    @ApiOperation({
+        summary: 'Hủy đơn hàng (UC07.3 - Stock will be restored)',
+        operationId: 'order_cancel',
+    })
+    @ApiOkResponse({
+        description: 'Ví dụ phản hồi',
+        schema: {
+            example: {
+                success: true,
+                message: 'Order cancelled successfully. Stock has been restored.',
+            },
+        },
+    })
+    @HttpCode(HttpStatus.OK)
+    @RequireRoles(UserRole.ADMIN, UserRole.CUSTOMER, UserRole.UNREGISTERED)
+    async cancelOrder(@Param('id', ParseIntPipe) id: number, @Req() req: any) {
+        const userId = req.user?.id;
+        if (!userId) {
+            apiNotFound('errors.common.userNotFound');
+        }
+        return this.orderService.cancelOrder(id, userId);
+    }
+
     @Delete(':id')
     @ApiOperation({
         summary: 'Xóa đơn hàng',

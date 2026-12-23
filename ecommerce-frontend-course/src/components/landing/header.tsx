@@ -62,14 +62,14 @@ export function Header() {
               <span className="absolute bottom-0 left-0 w-full h-[2px] bg-primary rounded-full scale-x-0 group-hover:scale-x-100 transition-transform duration-200 ease-out origin-left" />
             </a>
             <Link
-              href="#"
+              href="/support"
               className="text-[15px] font-semibold text-foreground/80 hover:text-primary relative py-1.5 group cursor-pointer transition-colors duration-150 ease-out shrink-0"
             >
               {t("support")}
               <span className="absolute bottom-0 left-0 w-full h-[2px] bg-primary rounded-full scale-x-0 group-hover:scale-x-100 transition-transform duration-200 ease-out origin-left" />
             </Link>
             <Link
-              href="#"
+              href="/contact"
               className="text-[15px] font-semibold text-foreground/80 hover:text-primary relative py-1.5 group cursor-pointer transition-colors duration-150 ease-out shrink-0"
             >
               {t("contact")}

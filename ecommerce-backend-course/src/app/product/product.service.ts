@@ -1,8 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { apiBadRequest, apiNotFound } from '../../shared/helpers/api-i18n';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, In, Repository } from 'typeorm';
+import { DataSource, In, IsNull, Repository } from 'typeorm';
 import { Product } from '../product/entities/product.entity';
+import { Category } from '../category/entities/category.entity';
 import { ProductVariant } from '../product/entities/product-variant.entity';
 import { ProductOption } from '../product/entities/product-option.entity';
 import { ProductOptionValue } from '../product/entities/product-option-value.entity';
@@ -24,6 +25,8 @@ export class ProductService {
     constructor(
         @InjectRepository(Product)
         private readonly productRepository: Repository<Product>,
+        @InjectRepository(Category)
+        private readonly categoryRepository: Repository<Category>,
         @InjectRepository(ProductVariant)
         private readonly variantRepository: Repository<ProductVariant>,
         @InjectRepository(ProductOption)
@@ -56,7 +59,18 @@ export class ProductService {
         return product;
     }
 
+    private async ensureCategoryExists(categoryId: number) {
+        const category = await this.categoryRepository.findOne({
+            where: { id: categoryId, deletedAt: IsNull() },
+        });
+        if (!category) {
+            apiBadRequest('errors.product.invalidCategory', { categoryId });
+        }
+    }
+
     async create(dto: CreateProductDto) {
+        await this.ensureCategoryExists(dto.categoryId);
+
         const saved = await this.dataSource.transaction(async (manager) => {
             const { options, variants, attributes, ...productPayload } = dto;
 
@@ -172,6 +186,10 @@ export class ProductService {
     async update(id: number, dto: UpdateProductDto) {
         const exists = await this.productRepository.findOne({ where: { id } });
         if (!exists) apiNotFound('errors.product.notFound');
+
+        if (dto.categoryId !== undefined) {
+            await this.ensureCategoryExists(dto.categoryId);
+        }
 
         await this.dataSource.transaction(async (manager) => {
             const { options, variants, attributes, ...productPayload } = dto;

@@ -71,8 +71,8 @@ export function Header() {
           <nav className="hidden items-center justify-center gap-8 lg:flex">
             <NavLink href={landingPageUrl || "/"} active={isHomeActive} isAnchor>{t("home")}</NavLink>
             <NavLink href={shopCatalogHref} active={isProductsActive} isAnchor>{t("products")}</NavLink>
-            <NavLink href="#" active={false}>{t("support")}</NavLink>
-            <NavLink href="#" active={false}>{t("contact")}</NavLink>
+            <NavLink href="/support" active={pathname.startsWith("/support")}>{t("support")}</NavLink>
+            <NavLink href="/contact" active={pathname.startsWith("/contact")}>{t("contact")}</NavLink>
           </nav>
 
           <div className="hidden items-center justify-end gap-2.5 lg:flex lg:flex-1">

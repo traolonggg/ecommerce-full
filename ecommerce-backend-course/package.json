@@ -19,7 +19,13 @@
         "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
         "test:e2e": "jest --config ./test/jest-e2e.json",
         "prepare": "husky install",
-        "lint-staged": "lint-staged"
+        "lint-staged": "lint-staged",
+        "typeorm": "typeorm-ts-node-commonjs -d src/database/data-source.ts",
+        "migration:generate": "npm run typeorm -- migration:generate",
+        "migration:create": "typeorm-ts-node-commonjs migration:create",
+        "migration:run": "npm run typeorm -- migration:run",
+        "migration:revert": "npm run typeorm -- migration:revert",
+        "check:integrity": "ts-node scripts/check-relational-integrity.ts"
     },
     "lint-staged": {
         "*.{css,scss}": [
@@ -96,6 +102,7 @@
         "eslint": "^8.42.0",
         "eslint-config-prettier": "^9.0.0",
         "eslint-plugin-prettier": "^5.0.0",
+        "fast-check": "^3.23.2",
         "husky": "^9.1.7",
         "jest": "^29.5.0",
         "lint-staged": "^15.4.3",
@@ -116,6 +123,10 @@
             "ts"
         ],
         "rootDir": "src",
+        "roots": [
+            "<rootDir>",
+            "<rootDir>/../scripts"
+        ],
         "testRegex": ".*\\.spec\\.ts$",
         "transform": {
             "^.+\\.(t|j)s$": "ts-jest"

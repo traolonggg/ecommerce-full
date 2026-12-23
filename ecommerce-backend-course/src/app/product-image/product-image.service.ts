@@ -193,7 +193,26 @@ export class ProductImageService {
         altText?: string,
         displayOrder?: number,
         isPrimary?: boolean,
+        idempotencyKey?: string,
     ): Promise<ProductImageResponseDto> {
+        if (idempotencyKey) {
+            const existingProductImage =
+                await this.productImageRepository.findOne({
+                    where: { productId, idempotencyKey },
+                });
+
+            if (existingProductImage) {
+                return this.toResponseDto(existingProductImage);
+            }
+        }
+
+        if (isPrimary) {
+            await this.productImageRepository.update(
+                { productId, isPrimary: true },
+                { isPrimary: false },
+            );
+        }
+
         const productImage = this.productImageRepository.create({
             productId,
             variantId: null,
@@ -201,6 +220,7 @@ export class ProductImageService {
             altText: altText || uploadedFile.originalName,
             displayOrder: displayOrder || 0,
             isPrimary: isPrimary || false,
+            idempotencyKey: idempotencyKey || null,
         });
 
         const savedProductImage =

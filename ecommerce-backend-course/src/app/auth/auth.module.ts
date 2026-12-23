@@ -8,6 +8,7 @@ import { Session } from '../auth/entities/session.entity';
 import { Verification } from '../auth/entities/verification.entity';
 import { UserService } from '../user/user.service';
 import { SessionService } from '../session/session.service';
+import { TokenBlacklistService } from '../session/token-blacklist.service';
 import { GuestModule } from '../guest/guest.module';
 
 @Module({
@@ -16,7 +17,19 @@ import { GuestModule } from '../guest/guest.module';
         GuestModule,
     ],
     controllers: [AuthController],
-    providers: [AuthService, SessionAuthService, UserService, SessionService],
-    exports: [AuthService, SessionAuthService, UserService, SessionService],
+    providers: [
+        AuthService,
+        SessionAuthService,
+        UserService,
+        SessionService,
+        TokenBlacklistService,
+    ],
+    exports: [
+        AuthService,
+        SessionAuthService,
+        UserService,
+        SessionService,
+        TokenBlacklistService,
+    ],
 })
 export class AuthModule {}

@@ -158,7 +158,13 @@
     "quantity": "Số lượng:",
     "product": "Sản phẩm",
     "loadError": "Không thể tải thông tin đơn hàng",
-    "notFound": "Không tìm thấy đơn hàng"
+    "notFound": "Không tìm thấy đơn hàng",
+    "cancelOrder": "Huỷ đơn hàng",
+    "cancelOrderConfirmTitle": "Huỷ đơn hàng này?",
+    "cancelOrderConfirmDesc": "Đơn hàng sẽ chuyển sang trạng thái đã huỷ và tồn kho sẽ được hoàn lại. Hành động này không thể hoàn tác.",
+    "cancelling": "Đang huỷ...",
+    "cancelSuccess": "Đã huỷ đơn hàng thành công",
+    "cancelError": "Không thể huỷ đơn hàng"
   },
   "account": {
     "breadcrumb": "Tài khoản",

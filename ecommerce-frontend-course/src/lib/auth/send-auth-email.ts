@@ -33,12 +33,13 @@ export async function sendPasswordResetEmail(
       </div>
     `;
   const transporter = createTransport();
-  await transporter.sendMail({
+  const info = await transporter.sendMail({
     from: process.env.SMTP_FROM || 'dev.bxmt@projgis.link',
     to,
     subject,
     html,
   });
+  console.log('[DEBUG sendPasswordResetEmail] sendMail result:', info);
 }
 
 export async function sendVerificationEmail(
@@ -46,6 +47,7 @@ export async function sendVerificationEmail(
   name: string,
   url: string,
 ): Promise<void> {
+  console.log('[DEBUG sendVerificationEmail] called with to=', to, 'url=', url);
   const subject = 'Xác thực email';
   const html = `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
@@ -63,10 +65,16 @@ export async function sendVerificationEmail(
       </div>
     `;
   const transporter = createTransport();
-  await transporter.sendMail({
-    from: process.env.SMTP_FROM || 'dev.bxmt@projgis.link',
-    to,
-    subject,
-    html,
-  });
+  try {
+    const info = await transporter.sendMail({
+      from: process.env.SMTP_FROM || 'dev.bxmt@projgis.link',
+      to,
+      subject,
+      html,
+    });
+    console.log('[DEBUG sendVerificationEmail] sendMail SUCCESS:', info.response, info.messageId);
+  } catch (err) {
+    console.error('[DEBUG sendVerificationEmail] sendMail FAILED:', err);
+    throw err;
+  }
 }

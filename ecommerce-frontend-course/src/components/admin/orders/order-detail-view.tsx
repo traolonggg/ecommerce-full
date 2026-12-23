@@ -12,7 +12,7 @@ import {
   formatDateTime,
   formatVnd,
   getOrderStatus,
-  ORDER_STATUSES,
+  getSelectableOrderStatuses,
   PAYMENT_STATUSES,
 } from '@/lib/admin/admin-utils';
 
@@ -189,9 +189,9 @@ export function OrderDetailView({
                   value={currentStatus}
                   onChange={(e) => setStatus(e.target.value)}
                 >
-                  {Object.entries(ORDER_STATUSES).map(([value, meta]) => (
+                  {getSelectableOrderStatuses(order.status).map((value) => (
                     <option key={value} value={value}>
-                      {meta.label}
+                      {getOrderStatus(value).label}
                     </option>
                   ))}
                 </select>

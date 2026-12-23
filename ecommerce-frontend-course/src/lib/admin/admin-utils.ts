@@ -56,6 +56,29 @@ export const getOrderStatus = (status?: string) =>
     color: 'bg-gray-500',
   };
 
+/**
+ * Khớp `VALID_TRANSITIONS` ở backend (`order-state-machine.ts`). Dùng để
+ * lọc dropdown đổi trạng thái đơn ở trang admin, tránh cho admin chọn một
+ * bước nhảy cóc rồi mới bị backend từ chối (ví dụ pending -> shipping).
+ */
+const ORDER_VALID_TRANSITIONS: Record<string, string[]> = {
+  pending: ['confirmed', 'cancelled'],
+  confirmed: ['processing', 'cancelled'],
+  processing: ['shipping', 'cancelled'],
+  shipping: ['delivered', 'cancelled'],
+  delivered: ['completed'],
+  completed: ['refunded'],
+  cancelled: [],
+  refunded: [],
+};
+
+/** Các trạng thái admin được phép chọn tiếp theo, kèm chính trạng thái hiện tại. */
+export const getSelectableOrderStatuses = (currentStatus?: string): string[] => {
+  const current = currentStatus ?? 'pending';
+  const next = ORDER_VALID_TRANSITIONS[current] ?? [];
+  return [current, ...next];
+};
+
 export const formatDateTime = (d?: string | null) =>
   d
     ? new Date(d).toLocaleString('vi-VN', {
