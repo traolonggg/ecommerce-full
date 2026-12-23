@@ -766,7 +766,7 @@ export class ProductSearchElkService implements OnModuleInit, OnModuleDestroy {
                 failed++;
             }
         }
-        this.logger.log(Reindex complete: indexed=+ indexed +  failed= + failed);
+        this.logger.log("Reindex complete: indexed=" + String(indexed) + " failed=" + String(failed));
         return { indexed, failed };
     }
 }
