@@ -745,4 +745,28 @@ export class ProductSearchElkService implements OnModuleInit, OnModuleDestroy {
         await this.setCache(cacheKey, result);
         return result;
     }
+
+    async indexAllProducts(): Promise<{ indexed: number; failed: number }> {
+        const products = await this.productRepository.find({
+            relations: {
+                translations: { locale: true },
+                category: { translations: { locale: true } },
+                images: true,
+                variants: true,
+            },
+        });
+
+        let indexed = 0;
+        let failed = 0;
+        for (const product of products) {
+            try {
+                await this.indexProduct(product);
+                indexed++;
+            } catch {
+                failed++;
+            }
+        }
+        this.logger.log(Reindex complete: indexed=+ indexed +  failed= + failed);
+        return { indexed, failed };
+    }
 }

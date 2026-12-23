@@ -1,4 +1,4 @@
-import { Controller, Get, HttpCode, HttpStatus, Query } from '@nestjs/common';
+import { Controller, Get, Post, HttpCode, HttpStatus, Query } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ResEx } from '../../swagger/response-examples';
 import { SearchProductDto, SuggestProductDto } from './dto/search-product.dto';
@@ -55,5 +55,15 @@ export class ProductElkController {
             suggestDto.size,
             locale,
         );
+    }
+
+    @Post('reindex')
+    @ApiOperation({
+        summary: 'Re-index tất cả sản phẩm vào Elasticsearch (Admin only)',
+        operationId: 'elk_product_reindex',
+    })
+    @HttpCode(HttpStatus.OK)
+    async reindex() {
+        return this.elkService.indexAllProducts();
     }
 }
