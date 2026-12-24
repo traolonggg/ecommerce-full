@@ -33,7 +33,7 @@ export const productServerService = {
     if (query.maxPrice) params.maxPrice = query.maxPrice;
     if (query.isActive !== undefined) params.isActive = query.isActive;
 
-    const result = await serverApiGet<ProductResponse>('/elk-product/search', {
+    const result = await serverApiGet<ProductResponse>('/product/search', {
       locale: loc,
       params,
     });

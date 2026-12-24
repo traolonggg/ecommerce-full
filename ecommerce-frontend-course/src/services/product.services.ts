@@ -36,7 +36,7 @@ export const productService = {
     if (query.isActive !== undefined) params.isActive = query.isActive;
 
     const result: ProductResponse = await axiosInstance.get(
-      '/elk-product/search',
+      '/product/search',
       { params },
     );
 

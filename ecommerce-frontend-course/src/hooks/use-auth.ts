@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
+import { getAuthClient } from '@/lib/auth/auth-client';
 import { useRouter } from 'next/navigation';
 import { authService } from '@/services/auth.services';
 import axiosInstance from '@/lib/api/axios';

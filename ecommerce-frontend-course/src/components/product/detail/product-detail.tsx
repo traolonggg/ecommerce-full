@@ -64,7 +64,7 @@ export function ProductDetail({ productId }: ProductDetailProps) {
         <Link href="/product/catalog"><Button variant="ghost" className="mb-6">← {tCommon("back")}</Button></Link>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
-          <ProductGallery imageUrl={displayImageUrl} productName={product.name} noImageLabel={t("noImage")} />
+          <ProductGallery imageUrl={displayImageUrl} productName={product.name} noImageLabel={t("noImage")} images={product.images} />
 
           <div className="space-y-6">
             <div>

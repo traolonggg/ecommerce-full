@@ -35,7 +35,9 @@ export function useProductVariant(product: ProductDetail | undefined | null) {
     const vi = product.images?.find(
       (img) => img.variantId != null && img.variantId === selectedVariant?.id,
     );
-    return vi?.imageUrl || product.imageUrl || "";
+    // Ưu tiên ảnh từ product_images table, fallback về imageUrl field
+    const primaryImage = product.images?.find((img) => img.isPrimary) || product.images?.[0];
+    return vi?.imageUrl || primaryImage?.imageUrl || product.imageUrl || "";
   }, [product, selectedVariant]);
 
   const variantSelectionLabel = useMemo(() => {
